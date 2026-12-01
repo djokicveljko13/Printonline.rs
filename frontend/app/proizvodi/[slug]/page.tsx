@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import ProductPrice from "@/components/ProductPrice";
+import PriceCalculator from "@/components/PriceCalculator";
 
 // Build radi na računaru, ne u browseru, pa mu treba puna adresa API-ja.
 // PRIVREMENO: lokalni API. Pri puštanju sajta ovde ide produkciona adresa.
@@ -70,9 +70,9 @@ export default async function ProizvodPage({ params }: ProizvodPageProps) {
         {proizvod.naziv}
       </h1>
       <p className="mt-2 text-ink-muted">{proizvod.kratakOpis}</p>
-      {/* Cena se ne ugrađuje pri build-u: ProductPrice je učitava u browseru. */}
+      {/* Cena se ne ugrađuje pri build-u: PriceCalculator je računa na serveru u browseru. */}
       <div className="mt-8">
-        <ProductPrice slug={proizvod.slug} />
+        <PriceCalculator slug={proizvod.slug} />
       </div>
       <p className="mt-8 max-w-prose">{proizvod.opis}</p>
     </section>
