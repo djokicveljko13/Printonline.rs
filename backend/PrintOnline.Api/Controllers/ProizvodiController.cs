@@ -1,0 +1,113 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using PrintOnline.Api.Data;
+using PrintOnline.Api.Dtos;
+using PrintOnline.Api.Models;
+
+namespace PrintOnline.Api.Controllers;
+
+// Adresa ovog kontrolera je /api/proizvodi
+[ApiController]
+[Route("api/proizvodi")]
+public class ProizvodiController : ControllerBase
+{
+    private readonly AppDbContext _db;
+
+    // ASP.NET Core sam napravi AppDbContext i preda nam ga ovde
+    // (to smo omogućili sa AddDbContext u Program.cs).
+    public ProizvodiController(AppDbContext db)
+    {
+        _db = db;
+    }
+
+    // GET /api/proizvodi
+    // Vraća sve aktivne proizvode, po ručno izabranom redosledu (kolona RedosledPrikaza).
+    [HttpGet]
+    public async Task<ActionResult<List<ProizvodListaDto>>> GetProizvodi()
+    {
+        // Uzimamo iz baze samo aktivne proizvode.
+        // Include znači "povuci i cenovne razrede", da ih imamo za izračunavanje "cena od".
+        var proizvodi = await _db.Proizvodi
+            .Where(p => p.Aktivan)
+            .Include(p => p.CenovniRazredi)
+            .OrderBy(p => p.RedosledPrikaza)
+            // Ako dva proizvoda imaju isti broj (npr. nov proizvod sa 0), između njih odlučuje naziv.
+            .ThenBy(p => p.Naziv)
+            .ToListAsync();
+
+        // Svaki proizvod iz baze pretvaramo u DTO koji šaljemo frontendu.
+        var rezultat = new List<ProizvodListaDto>();
+
+        foreach (var proizvod in proizvodi)
+        {
+            var dto = new ProizvodListaDto
+            {
+                Slug = proizvod.Slug,
+                Naziv = proizvod.Naziv,
+                KratakOpis = proizvod.KratakOpis,
+                NacinObracuna = proizvod.NacinObracuna
+            };
+
+            if (proizvod.NacinObracuna == NacinObracuna.PoKomadu)
+            {
+                // Tražimo razred sa najmanjom količinom (npr. 100 kom).
+                // Ako proizvod nema nijedan razred, FirstOrDefault vraća null.
+                var najmanjiRazred = proizvod.CenovniRazredi
+                    .OrderBy(r => r.Kolicina)
+                    .FirstOrDefault();
+
+                if (najmanjiRazred != null)
+                {
+                    dto.CenaOd = najmanjiRazred.Cena;
+                    dto.ZaKolicinu = najmanjiRazred.Kolicina;
+                }
+            }
+            else
+            {
+                // Po kvadratu: cena je već u proizvodu, a količina se ne prikazuje.
+                dto.CenaOd = proizvod.CenaPoKvadratu;
+            }
+
+            rezultat.Add(dto);
+        }
+
+        return rezultat;
+    }
+
+    // GET /api/proizvodi/vizit-karte
+    // Vraća jedan aktivan proizvod sa opisom i svim cenama, ili 404 ako ga nema.
+    [HttpGet("{slug}")]
+    public async Task<ActionResult<ProizvodDetaljiDto>> GetProizvod(string slug)
+    {
+        var proizvod = await _db.Proizvodi
+            .Include(p => p.CenovniRazredi)
+            .FirstOrDefaultAsync(p => p.Slug == slug && p.Aktivan);
+
+        // Nema takvog proizvoda ili je isključen: 404.
+        if (proizvod == null)
+        {
+            return NotFound();
+        }
+
+        var dto = new ProizvodDetaljiDto
+        {
+            Slug = proizvod.Slug,
+            Naziv = proizvod.Naziv,
+            Opis = proizvod.Opis,
+            KratakOpis = proizvod.KratakOpis,
+            NacinObracuna = proizvod.NacinObracuna,
+            CenaPoKvadratu = proizvod.CenaPoKvadratu
+        };
+
+        foreach (var razred in proizvod.CenovniRazredi.OrderBy(r => r.Kolicina))
+        {
+            dto.CenovniRazredi.Add(new CenovniRazredDto
+            {
+                Kolicina = razred.Kolicina,
+                Cena = razred.Cena
+            });
+        }
+
+        return dto;
+    }
+}

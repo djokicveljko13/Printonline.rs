@@ -36,20 +36,30 @@ Za **svaki novi razvojni zadatak** poštuj sledeća pravila:
 - Ne prepravljaj nevezane delove projekta i ne briši postojeće funkcionalnosti bez upozorenja i odobrenja.
 - Ako uočiš grešku u mojoj zamisli, otvoreno objasni problem i predloži jednostavniju ili sigurniju alternativu. **Nemoj samo da potvrđuješ moje ideje.**
 - Ako nešto nije odlučeno, ne predstavljaj pretpostavku kao zahtev. Pitaj kada je odluka važna; za sitne detalje predloži razumnu podrazumevanu opciju i jasno je naznači.
-- Odgovaraj na **srpskom, latinicom**. Tekst interfejsa je na srpskom sa dijakriticima; nazivi promenljivih, funkcija, tipova i fajlova na engleskom. Komentare piši samo kada doprinose razumevanju koda.
+- Odgovaraj na **srpskom, latinicom**. Tekst interfejsa je na srpskom sa dijakriticima; nazivi promenljivih, funkcija, tipova i fajlova na engleskom. **Izuzetak je baza:** tabele, klase modela i kolone su na srpskom bez dijakritika (`Proizvod`, `CenaPoKvadratu`), po dogovoru od 15. 11. 2026; adrese stranica su takođe na srpskom (`/proizvodi`). Komentare piši samo kada doprinose razumevanju koda.
 
 ## Tehnički kontekst — trenutni plan
 
-- **Frontend:** Next.js (App Router), React, TypeScript, Tailwind CSS. Trenutni plan je statički export (`output: 'export'`), hostovan na Dreamwebu (postojeći Pro paket: cPanel, bez .NET-a i PostgreSQL-a, zato tu ide samo frontend).
-- **Backend:** ASP.NET Core Web API (.NET 10), planirano EF Core i PostgreSQL (provider: `Npgsql.EntityFrameworkCore.PostgreSQL`).
-- **Hosting API-ja i baze:** Hetzner VPS; Nginx kao reverse proxy ispred .NET/Kestrel aplikacije; PostgreSQL nije javno dostupan.
+- **Frontend:** Next.js (App Router), React, TypeScript, Tailwind CSS. Statički export (`output: 'export'`). **Odluka od 23. 11. 2026:** static export ostaje i kad smo na VPS-u, ali ne zbog hostinga nego zato što je jednostavniji i bezbedniji: na serveru ne radi nikakav Next kod, pa nema dodatnog procesa za održavanje ni dodatne površine za napad. Jedina mana (novi proizvod traži novi build i deploy) rešava se deploy skriptom. Na Next.js koji radi na serveru prelazimo tek kad zaposleni u adminu sami dodaju proizvode i očekuju da se odmah vide, kad build postane prečest ili kad proizvoda bude hiljade (Promobox). Prelazak je lak, obrnut smer nije. **Odluka od 22. 11. 2026:** frontend se hostuje na istom Hetzner VPS-u kao API (ne na Dreamwebu); Nginx servira folder `out/` na `/`, a `/api` prosleđuje ka .NET-u, pa je u produkciji sve jedna adresa i CORS nije potreban. Dreamweb Pro paket se za sajt ne koristi.
+- **Backend:** ASP.NET Core Web API (.NET 10), EF Core i PostgreSQL (provider: `Npgsql.EntityFrameworkCore.PostgreSQL`).
+- **Hosting:** Hetzner VPS; Nginx kao reverse proxy ispred .NET/Kestrel aplikacije i server statičkog frontenda; PostgreSQL nije javno dostupan.
+- **CORS:** uključen samo u Development-u (`http://localhost:3000` zove `http://localhost:5010`), jer su u razvoju front i API dva porekla. Next rewrites ne rade sa statičkim exportom.
 - **Supabase ne koristimo:** API, EF Core i SQL pišemo sami jer je to deo učenja.
 - **Domen:** `printonline.rs`.
 - **Tok:** React prikazuje proizvode i prikuplja podatke; .NET API sprovodi poslovnu logiku, validaciju, obračun cene i upis porudžbina u bazu.
 - **Dizajner:** gradi se na gotovoj biblioteci za crtanje u browseru (Fabric.js ili Konva, još nije odlučeno), ne od nule.
-- **Trenutna faza:** početak. Repozitorijum je prazan; postoji stari probni Next.js frontend van ovog foldera, koji služi samo kao podsetnik i ne prenosi se bez dogovora. Pre svake promene proveri šta zaista postoji u repozitorijumu.
+- **Trenutna faza (21. 11. 2026):** gotovi su dizajn baze i izgled sajta (header sa pretragom, futer, početna sa prvim ekranom i uvodom). Backend je još prazan ASP.NET Core API, bez EF Core-a; sledeći korak je katalog od baze do ekrana. Pre svake promene proveri šta zaista postoji u repozitorijumu; dokumenti mogu da zaostaju za kodom.
 
 **Važne posledice statičkog exporta:** nema Next.js server-side funkcionalnosti kao što su Server Actions ili Route Handlers u produkcionom statičkom sajtu; dinamičke rute zahtevaju odgovarajuće generisanje statičkih putanja. Razlikuj podatke ugrađene tokom build-a (za njih je potreban novi build) od podataka preuzetih iz API-ja u browseru. Pravilo: opis proizvoda se ugrađuje pri build-u (zbog pretraživača), a **cena se uvek preuzima iz API-ja**. Ne menjaj način hostovanja bez razgovora.
+
+## Dokumenti
+
+Pre rada na nečemu pročitaj odgovarajući dokument; u njima je razlika između odluke i predloga.
+
+- [docs/plan-funkcionalnosti.md](docs/plan-funkcionalnosti.md): šta gradimo, odluke, status, redosled rada i sva otvorena pitanja (deo 11).
+- [docs/dizajn.md](docs/dizajn.md): izgled: principi, fontovi, boje, komponente, raspored početne i gde je šta u kodu.
+- [backend/baza/sema-baze.md](backend/baza/sema-baze.md) i dijagram `sema-baze.html`: šema baze i pravila obračuna. Kad se šema menja, ažuriraju se oba fajla.
+- [docs/arhiva/istrazivanje.md](docs/arhiva/istrazivanje.md): istraživanje konkurencije i izvori; ne čita se pri svakom radu.
 
 ## Proizvodi i obračun cene
 
@@ -64,14 +74,19 @@ Promo materijal dolazi kasnije.
 
 - **Poručivanje:** kupac šalje porudžbinu API-ju, API je upisuje u bazu i šalje mejl potvrde kupcu i obaveštenje firmi.
 - **Dizajn:** kupac ili prilaže svoj fajl ili pravi dizajn u dizajneru na sajtu.
-- **Provera fajla:** nova porudžbina čeka da zaposleni proveri da li je fajl dobar za štampu, pa tek onda ide u izradu.
+- **Provera fajla:** porudžbina se ne može poslati bez fajla koji je prošao automatsku proveru; posle toga čeka da zaposleni proveri da li je fajl dobar za štampu, pa tek onda ide u izradu.
 - **Admin panel:** za zaposlene u štampariji, iza prijave; pregled porudžbina i promena statusa.
-- **Plaćanje:** pouzećem, a za firme i po predračunu.
-- **Bez kupčevih naloga, korpe i kartičnog plaćanja.**
+- **Plaćanje:** pouzećem, a firme i po predračunu; karticom (Intesa, preko stranice banke) čim banka odobri. Kartica ne blokira puštanje sajta.
+- **Korpa bez naloga:** više proizvoda u jednoj porudžbini; korpa se pamti u browseru, a cenu uvek računa server.
+- **Sve preko sajta:** status porudžbine i ispravka fajla idu preko linka iz mejla; telefon nije deo toka.
+- **Bez kupčevih naloga.**
 
 ## Poslovna pravila koja ne treba slučajno prekršiti
 
 - Ponuda obuhvata veliki format, digitalnu štampu i promo materijal; **nazivi grupa, navigacija i dizajn još nisu konačni** i mogu se menjati.
+- PrintOnline je glavni brend; Grafo dizajn se vidi u logou („by Grafo dizajn“) i u jednoj sekciji „Ko stoji iza“.
+- Firma je paušalac i nije u sistemu PDV-a: prikazuje se jedna cena bez PDV-a. Dostava nije u ceni; plaća je kupac kuriru, a moguće je i lično preuzimanje u Jagodini. Rok izrade je 2 do 3 radna dana.
+- Dizajn za kupce firma ne radi. Fiskalne račune (fizička lica) i fakture (firme) u V1 izdaje štamparija van sajta; način još potvrđuje knjigovođa.
 - Admin panel je dostupan samo prijavljenim zaposlenima; svaki admin zahtev se proverava na serveru.
 - Dizajn iz dizajnera mora da postane fajl upotrebljiv za štampu (prava dimenzija, dovoljna rezolucija, napust).
 - **Cena se konačno računa i proverava na serveru**, nikad se ne veruje iznosu koji šalje browser. Za novac u C# koristi `decimal`; poslovna pravila za obračun pokrij testovima.
@@ -83,12 +98,12 @@ Promo materijal dolazi kasnije.
 
 Ovo je planirano posle prve verzije; ne uvodi ništa od toga bez posebnog dogovora:
 
-- Kartično plaćanje.
 - Integracija sa kurirskom službom.
-- Kupčevi nalozi i korpa.
+- Kupčevi nalozi.
 - Interna aplikacija za zaposlene (lista zadataka); web ili desktop još nije odlučeno.
-- Promo materijal i dalje širenje ponude.
-- Prelazak sa statičkog exporta na Next.js koji radi na serveru, ako česte izmene proizvoda to zatraže.
+- Promo materijal preko Promobox API-ja i dalje širenje ponude.
+- AI generisanje slika za kupce (u dizajneru).
+- Prelazak sa statičkog exporta na Next.js koji radi na serveru, kad se ispuni neki od okidača iz tehničkog konteksta (odluka od 23. 11. 2026).
 
 
 ## Provera i završetak zadatka

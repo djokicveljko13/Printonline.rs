@@ -1,6 +1,24 @@
 @PrintOnline.Api_HostAddress = http://localhost:5010
 
-GET {{PrintOnline.Api_HostAddress}}/weatherforecast/
+GET {{PrintOnline.Api_HostAddress}}/api/proizvodi
+Accept: application/json
+
+###
+
+# Proizvod po komadu: treba da vrati razrede, a cenaPoKvadratu je null
+GET {{PrintOnline.Api_HostAddress}}/api/proizvodi/vizit-karte
+Accept: application/json
+
+###
+
+# Proizvod po m²: cenaPoKvadratu je popunjena, a cenovniRazredi je prazna lista
+GET {{PrintOnline.Api_HostAddress}}/api/proizvodi/pvc-folija-sjaj
+Accept: application/json
+
+###
+
+# Nepostojeći proizvod: treba da vrati 404
+GET {{PrintOnline.Api_HostAddress}}/api/proizvodi/ne-postoji
 Accept: application/json
 
 ###

@@ -1,0 +1,12 @@
+{
+  "name": "printonline",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently --kill-others --names backend,frontend \"npm run backend\" \"npm run frontend\"",
+    "backend": "dotnet run --project backend/PrintOnline.Api/PrintOnline.Api.csproj",
+    "frontend": "npm --prefix frontend run dev"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}

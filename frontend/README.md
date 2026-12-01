@@ -1,36 +1,22 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# PrintOnline: frontend
 
-## Getting Started
+Next.js (App Router), React, TypeScript i Tailwind CSS. Sajt je statički export (`output: "export"` u `next.config.ts`), a podaci o proizvodima dolaze iz API-ja koji se pravi u [../backend](../backend) (adresa u razvoju: `http://localhost:5010`).
 
-First, run the development server:
+## Pokretanje
+
+U ovom folderu (`frontend`):
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install     # samo prvi put
+npm run dev     # razvoj, otvori http://localhost:3000
+npm run lint    # provera koda
+npm run build   # gotov sajt u folderu out/
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Struktura
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- `app/`: stranice. `layout.tsx` je okvir svake stranice (fontovi, uvod, header, futer), `page.tsx` je početna, a `globals.css` ima boje, fontove i sav CSS pokret.
+- `components/`: `SiteHeader`, `SiteFooter`, `SiteIntro` (uvod sa znakom P) i `OrderAnimation` (špil tabaka na početnoj).
+- `public/`: logo i slike. Ono što je tu dostupno je sa korena sajta (`/printonline-logo-belo.svg`).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Pravila izgleda i objašnjenje čemu služi koji fajl su u [../docs/dizajn.md](../docs/dizajn.md), a plan i redosled rada u [../docs/plan-funkcionalnosti.md](../docs/plan-funkcionalnosti.md).

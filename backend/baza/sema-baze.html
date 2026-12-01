@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Šema baze PrintOnline</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600&display=swap">
+<style>
+  /* Raspored: naslov, dijagram (katalog gore, porudžbine dole), primer redova, kratki zaključci. Jedna kolona. */
+  :root {
+    --bg: #f6f7f9;
+    --fg: #1b2330;
+    --muted: #5d6877;
+    --line: #aab3c0;
+    --surface: #ffffff;
+    --accent: #1f5fbf;
+    --accent-soft: #dce8fa;
+    --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-head: "Space Grotesk", "Inter", system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #12171f;
+      --fg: #e6eaf0;
+      --muted: #9aa5b5;
+      --line: #4a5565;
+      --surface: #1a212c;
+      --accent: #6ea2f0;
+      --accent-soft: #223a5e;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #12171f;
+    --fg: #e6eaf0;
+    --muted: #9aa5b5;
+    --line: #4a5565;
+    --surface: #1a212c;
+    --accent: #6ea2f0;
+    --accent-soft: #223a5e;
+    color-scheme: dark;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.55;
+    padding-block: 32px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  main { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px; }
+  h1 { font-family: var(--font-head); font-size: 30px; line-height: 1.15; margin: 0; text-wrap: balance; }
+  h2 { font-family: var(--font-head); font-size: 19px; margin: 0 0 8px; }
+  p { margin: 0; max-width: 68ch; }
+  .muted { color: var(--muted); }
+
+  .scroll { overflow-x: auto; }
+  svg { display: block; min-width: 760px; width: 100%; height: auto; color: var(--fg); }
+  figure { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+  figcaption { color: var(--muted); font-size: 14px; max-width: 78ch; }
+
+  .tbl { fill: var(--surface); stroke: var(--line); stroke-width: 1.2; }
+  .hd { fill: var(--accent-soft); stroke: var(--line); stroke-width: 1.2; }
+  .title { font-family: var(--font-head); font-size: 14px; fill: var(--fg); }
+  .col { font-family: var(--font-body); font-size: 13px; fill: var(--fg); }
+  .key { font-family: var(--font-body); font-size: 10.5px; font-weight: 600; fill: var(--accent); }
+  .sep { stroke: var(--line); stroke-width: 0.6; opacity: 0.7; }
+  .rel { stroke: var(--fg); stroke-width: 1.4; fill: none; }
+  .card { font-family: var(--font-body); font-size: 12px; font-weight: 600; fill: var(--fg); }
+  .tag { font-family: var(--font-body); font-size: 12px; fill: var(--muted); }
+  .zone { font-family: var(--font-body); font-size: 12px; font-weight: 600; letter-spacing: 0.1em; fill: var(--muted); }
+  .zline { stroke: var(--line); stroke-width: 1; stroke-dasharray: 3 5; }
+  .arrow { fill: var(--fg); }
+
+  .tablewrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; min-width: 560px; background: var(--surface); }
+  th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+  th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; }
+  td.empty { color: var(--muted); }
+  ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; max-width: 72ch; }
+</style>
+
+</head>
+<body>
+<main>
+  <header>
+    <h1>Šema baze PrintOnline</h1>
+    <p class="muted">Deset tabela: katalog proizvoda gore, porudžbine sa fajlovima dole.</p>
+  </header>
+
+  <figure>
+    <div class="scroll">
+      <svg viewBox="0 0 1000 960">
+        <defs>
+          <marker id="strelica" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" class="arrow"/>
+          </marker>
+        </defs>
+
+        <text class="zone" x="20" y="30">KATALOG</text>
+
+        <!-- Kategorije -->
+        <g transform="translate(20,60)">
+          <rect class="tbl" width="200" height="126" rx="6"/>
+          <rect class="hd" width="200" height="30" rx="6"/>
+          <text class="title" x="12" y="20">Kategorije</text>
+          <text class="col" x="12" y="47">Id</text><text class="key" x="188" y="46" text-anchor="end">PK</text>
+          <line class="sep" x1="0" y1="54" x2="200" y2="54"/>
+          <text class="col" x="12" y="71">Naziv</text>
+          <line class="sep" x1="0" y1="78" x2="200" y2="78"/>
+          <text class="col" x="12" y="95">Slug</text>
+          <line class="sep" x1="0" y1="102" x2="200" y2="102"/>
+          <text class="col" x="12" y="119">RedosledPrikaza</text>
+        </g>
+
+        <!-- Proizvodi -->
+        <g transform="translate(340,60)">
+          <rect class="tbl" width="250" height="246" rx="6"/>
+          <rect class="hd" width="250" height="30" rx="6"/>
+          <text class="title" x="12" y="20">Proizvodi</text>
+          <text class="col" x="12" y="47">Id</text><text class="key" x="238" y="46" text-anchor="end">PK</text>
+          <line class="sep" x1="0" y1="54" x2="250" y2="54"/>
+          <text class="col" x="12" y="71">KategorijaId</text><text class="key" x="238" y="70" text-anchor="end">FK</text>
+          <line class="sep" x1="0" y1="78" x2="250" y2="78"/>
+          <text class="col" x="12" y="95">Naziv</text>
+          <line class="sep" x1="0" y1="102" x2="250" y2="102"/>
+          <text class="col" x="12" y="119">Slug</text>
+          <line class="sep" x1="0" y1="126" x2="250" y2="126"/>
+          <text class="col" x="12" y="143">Opis</text>
+          <line class="sep" x1="0" y1="150" x2="250" y2="150"/>
+          <text class="col" x="12" y="167">KratakOpis</text>
+          <line class="sep" x1="0" y1="174" x2="250" y2="174"/>
+          <text class="col" x="12" y="191">NacinObracuna</text>
+          <text class="tag" x="238" y="190" text-anchor="end">PoKomadu / PoKvadratu</text>
+          <line class="sep" x1="0" y1="198" x2="250" y2="198"/>
+          <text class="col" x="12" y="215">CenaPoKvadratu</text>
+          <text class="tag" x="238" y="214" text-anchor="end">prazno kod PoKomadu</text>
+          <line class="sep" x1="0" y1="222" x2="250" y2="222"/>
+          <text class="col" x="12" y="239">Aktivan, RedosledPrikaza</text>
+        </g>
+
+        <!-- CenovniRazredi -->
+        <text class="tag" x="740" y="52">samo proizvodi po komadu</text>
+        <g transform="translate(740,60)">
+          <rect class="tbl" width="220" height="126" rx="6"/>
+          <rect class="hd" width="220" height="30" rx="6"/>
+          <text class="title" x="12" y="20">CenovniRazredi</text>
+          <text class="col" x="12" y="47">Id</text><text class="key" x="208" y="46" text-anchor="end">PK</text>
+          <line class="sep" x1="0" y1="54" x2="220" y2="54"/>
+          <text class="col" x="12" y="71">ProizvodId</text><text class="key" x="208" y="70" text-anchor="end">FK</text>
+          <line class="sep" x1="0" y1="78" x2="220" y2="78"/>
+          <text class="col" x="12" y="95">Kolicina</text>
+          <line class="sep" x1="0" y1="102" x2="220" y2="102"/>
+          <text class="col" x="12" y="119">Cena (za ceo tiraž)</text>
+        </g>
+
+        <!-- Sirine -->
+        <text class="tag" x="740" y="232">samo proizvodi po kvadratu</text>
+        <g transform="translate(740,240)">
+          <rect class="tbl" width="220" height="102" rx="6"/>
+          <rect class="hd" width="220" height="30" rx="6"/>
+          <text class="title" x="12" y="20">Sirine</text>
+          <text class="col" x="12" y="47">Id</text><text class="key" x="208" y="46" text-anchor="end">PK</text>
+          <line class="sep" x1="0" y1="54" x2="220" y2="54"/>
+          <text class="col" x="12" y="71">ProizvodId</text><text class="key" x="208" y="70" text-anchor="end">FK</text>
+          <line class="sep" x1="0" y1="78" x2="220" y2="78"/>
+          <text class="col" x="12" y="95">SirinaCm</text>
+        </g>
+
+        <!-- Dodaci -->
+        <g transform="translate(340,354)">
+          <rect class="tbl" width="250" height="126" rx="6"/>
+          <rect class="hd" width="250" height="30" rx="6"/>
+          <text class="title" x="12" y="20">Dodaci</text>
+          <text class="col" x="12" y="47">Id</text><text class="key" x="238" y="46" text-anchor="end">PK</text>
+          <line class="sep" x1="0" y1="54" x2="250" y2="54"/>
+          <text class="col" x="12" y="71">ProizvodId</text><text class="key" x="238" y="70" text-anchor="end">FK</text>
+          <line class="sep" x1="0" y1="78" x2="250" y2="78"/>
+          <text class="col" x="12" y="95">Naziv</text>
+          <line class="sep" x1="0" y1="102" x2="250" y2="102"/>
+          <text class="col" x="12" y="119">ProcenatPovecanja</text>
+        </g>
+        <text class="tag" x="620" y="400">Dodatak je kvačica. Procenti</text>
+        <text class="tag" x="620" y="418">uključenih dodataka se sabiraju.</text>
+
+        <!-- SlikeProizvoda -->
+        <g transform="translate(20,354)">
+          <rect class="tbl" width="220" height="150" rx="6"/>
+          <rect class="hd" width="220" height="30" rx="6"/>
+          <text class="title" x="12" y="20">SlikeProizvoda</text>
+          <text class="col" x="12" y="47">Id</text><text class="key" x="208" y="46" text-anchor="end">PK</text>
+          <line class="sep" x1="0" y1="54" x2="220" y2="54"/>
+          <text class="col" x="12" y="71">ProizvodId</text><text class="key" x="208" y="70" text-anchor="end">FK</text>
+          <line class="sep" x1="0" y1="78" x2="220" y2="78"/>
+          <text class="col" x="12" y="95">Putanja</text>
+          <line class="sep" x1="0" y1="102" x2="220" y2="102"/>
+          <text class="col" x="12" y="119">AltTekst</text>
+          <line class="sep" x1="0" y1="126" x2="220" y2="126"/>
+          <text class="col" x="12" y="143">RedosledPrikaza</text>
+        </g>
+
+        <!-- Veze kataloga -->
+        <polyline class="rel" points="220,102 280,102 280,126 338,126" marker-end="url(#strelica)"/>
+        <text class="card" x="226" y="96">1</text>
+        <text class="card" x="318" y="120">N</text>
+
+        <polyline class="rel" points="590,102 665,102 665,306"/>
+        <polyline class="rel" points="665,126 738,126" marker-end="url(#strelica)"/>
+        <polyline class="rel" points="665,306 738,306" marker-end="url(#strelica)"/>
+        <text class="card" x="598" y="96">1</text>
+        <text class="card" x="718" y="120">N</text>
+        <text class="card" x="718" y="300">N</text>
+
+        <polyline class="rel" points="465,306 465,352" marker-end="url(#strelica)"/>
+        <text class="card" x="473" y="322">1</text>
+        <text class="card" x="473" y="346">N</text>
+
+        <polyline class="rel" points="360,306 360,334 130,334 130,352" marker-end="url(#strelica)"/>
+        <text class="card" x="366" y="322">1</text>
+        <text class="card" x="138" y="346">N</text>
+
+        <!-- Razdvajanje zona -->
+        <line class="zline" x1="20" y1="516" x2="980" y2="516"/>
+        <text class="zone" x="20" y="536">PORUDŽBINE</text>
+
+        <!-- Porudzbine -->
+        <g transform="translate(20,548)">
+          <rect class="tbl" width="260" height="246" rx="6"/>
+          <rect class="hd" width="260" height="30" rx="6"/>
+          <text class="title" x="12" y="20">Porudzbine</text>
+          <text class="col" x="12" y="47">Id</text><text class="key" x="248" y="46" text-anchor="end">PK</text>
+          <line class="sep" x1="0" y1="54" x2="260" y2="54"/>
+          <text class="col" x="12" y="71">BrojPorudzbine</text>
+          <line class="sep" x1="0" y1="78" x2="260" y2="78"/>
+          <text class="col" x="12" y="95">DatumKreiranja</text>
+          <line class="sep" x1="0" y1="102" x2="260" y2="102"/>
+          <text class="col" x="12" y="119">Status</text>
+          <line class="sep" x1="0" y1="126" x2="260" y2="126"/>
+          <text class="col" x="12" y="143">NacinPlacanja</text>
+          <line class="sep" x1="0" y1="150" x2="260" y2="150"/>
+          <text class="col" x="12" y="167">Ime, Email, Telefon, Adresa…</text>
+          <line class="sep" x1="0" y1="174" x2="260" y2="174"/>
+          <text class="col" x="12" y="191">NazivFirme, PIB</text>
+          <line class="sep" x1="0" y1="198" x2="260" y2="198"/>
+          <text class="col" x="12" y="215">Napomena</text>
+          <line class="sep" x1="0" y1="222" x2="260" y2="222"/>
+          <text class="col" x="12" y="239">UkupnaCena</text>
+        </g>
+
+        <!-- StavkePorudzbine -->
+        <text class="tag" x="380" y="540">jedna stavka = jedan proizvod</text>
+        <g transform="translate(380,548)">
+          <rect class="tbl" width="250" height="222" rx="6"/>
+          <rect class="hd" width="250" height="30" rx="6"/>
+          <text class="title" x="12" y="20">StavkePorudzbine</text>
+          <text class="col" x="12" y="47">Id</text><text class="key" x="238" y="46" text-anchor="end">PK</text>
+          <line class="sep" x1="0" y1="54" x2="250" y2="54"/>
+          <text class="col" x="12" y="71">PorudzbinaId</text><text class="key" x="238" y="70" text-anchor="end">FK</text>
+          <line class="sep" x1="0" y1="78" x2="250" y2="78"/>
+          <text class="col" x="12" y="95">ProizvodId</text><text class="key" x="238" y="94" text-anchor="end">FK</text>
+          <line class="sep" x1="0" y1="102" x2="250" y2="102"/>
+          <text class="col" x="12" y="119">NazivProizvoda</text>
+          <text class="tag" x="238" y="118" text-anchor="end">kopija</text>
+          <line class="sep" x1="0" y1="126" x2="250" y2="126"/>
+          <text class="col" x="12" y="143">Kolicina</text>
+          <line class="sep" x1="0" y1="150" x2="250" y2="150"/>
+          <text class="col" x="12" y="167">SirinaCm</text>
+          <line class="sep" x1="0" y1="174" x2="250" y2="174"/>
+          <text class="col" x="12" y="191">VisinaCm</text>
+          <line class="sep" x1="0" y1="198" x2="250" y2="198"/>
+          <text class="col" x="12" y="215">CenaStavke</text>
+          <text class="tag" x="238" y="214" text-anchor="end">kopija</text>
+        </g>
+
+        <!-- IzabraniDodaci -->
+        <text class="tag" x="740" y="540">kopija dodataka iz trenutka kupovine</text>
+        <g transform="translate(740,548)">
+          <rect class="tbl" width="220" height="126" rx="6"/>
+          <rect class="hd" width="220" height="30" rx="6"/>
+          <text class="title" x="12" y="20">IzabraniDodaci</text>
+          <text class="col" x="12" y="47">Id</text><text class="key" x="208" y="46" text-anchor="end">PK</text>
+          <line class="sep" x1="0" y1="54" x2="220" y2="54"/>
+          <text class="col" x="12" y="71">StavkaPorudzbineId</text><text class="key" x="208" y="70" text-anchor="end">FK</text>
+          <line class="sep" x1="0" y1="78" x2="220" y2="78"/>
+          <text class="col" x="12" y="95">Naziv</text>
+          <line class="sep" x1="0" y1="102" x2="220" y2="102"/>
+          <text class="col" x="12" y="119">ProcenatPovecanja</text>
+        </g>
+
+        <!-- Fajlovi -->
+        <text class="tag" x="740" y="708">fajl kupca ili dizajn iz dizajnera</text>
+        <g transform="translate(740,716)">
+          <rect class="tbl" width="220" height="198" rx="6"/>
+          <rect class="hd" width="220" height="30" rx="6"/>
+          <text class="title" x="12" y="20">Fajlovi</text>
+          <text class="col" x="12" y="47">Id</text><text class="key" x="208" y="46" text-anchor="end">PK</text>
+          <line class="sep" x1="0" y1="54" x2="220" y2="54"/>
+          <text class="col" x="12" y="71">StavkaPorudzbineId</text><text class="key" x="208" y="70" text-anchor="end">FK</text>
+          <line class="sep" x1="0" y1="78" x2="220" y2="78"/>
+          <text class="col" x="12" y="95">OriginalnoIme</text>
+          <line class="sep" x1="0" y1="102" x2="220" y2="102"/>
+          <text class="col" x="12" y="119">SacuvanoIme</text>
+          <line class="sep" x1="0" y1="126" x2="220" y2="126"/>
+          <text class="col" x="12" y="143">VelicinaBajtova</text>
+          <line class="sep" x1="0" y1="150" x2="220" y2="150"/>
+          <text class="col" x="12" y="167">Izvor</text>
+          <line class="sep" x1="0" y1="174" x2="220" y2="174"/>
+          <text class="col" x="12" y="191">DatumUploada</text>
+        </g>
+
+        <!-- Veze porudžbina -->
+        <polyline class="rel" points="280,590 330,590 330,614 378,614" marker-end="url(#strelica)"/>
+        <text class="card" x="286" y="584">1</text>
+        <text class="card" x="360" y="608">N</text>
+
+        <polyline class="rel" points="630,590 685,590 685,782"/>
+        <polyline class="rel" points="685,614 738,614" marker-end="url(#strelica)"/>
+        <polyline class="rel" points="685,782 738,782" marker-end="url(#strelica)"/>
+        <text class="card" x="638" y="584">1</text>
+        <text class="card" x="718" y="608">N</text>
+        <text class="card" x="718" y="776">N</text>
+
+        <!-- Veza Proizvodi 1 : N StavkePorudzbine -->
+        <polyline class="rel" points="592,250 620,250 620,546" marker-end="url(#strelica)"/>
+        <text class="card" x="598" y="244">1</text>
+        <text class="card" x="628" y="538">N</text>
+
+        <text class="tag" x="20" y="944">PK = primarni ključ, FK = strani ključ, 1 → N = jedan red u prvoj tabeli ima više redova u drugoj.</text>
+      </svg>
+    </div>
+    <figcaption>
+      Gore je katalog, dole porudžbine. Porudžbina ima više stavki, a svaka stavka je jedan proizvod. Stavka pamti ProizvodId, ali i kopiju naziva i cene iz trenutka kupovine, pa kasnija promena cene ne menja stare porudžbine. Podaci kupca su kolone u Porudzbine (Ime, Email, Telefon, Adresa, Grad, PostanskiBroj), jer kupci nemaju naloge.
+    </figcaption>
+  </figure>
+
+  <section>
+    <h2>Primer redova u tabeli Proizvodi</h2>
+    <p class="muted" style="margin-bottom:12px">Cene su izmišljene, samo da se vidi oblik podataka.</p>
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr><th>Id</th><th>Kategorija</th><th>Naziv</th><th>NacinObracuna</th><th>CenaPoKvadratu</th><th>RedosledPrikaza</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>Vizit karte</td><td>Vizit karte</td><td>PoKomadu</td><td class="empty">prazno</td><td>120</td></tr>
+          <tr><td>2</td><td>PVC folije</td><td>PVC folija sjaj</td><td>PoKvadratu</td><td>1.200</td><td>10</td></tr>
+          <tr><td>3</td><td>PVC folije</td><td>PVC folija mat</td><td>PoKvadratu</td><td>1.300</td><td>20</td></tr>
+          <tr><td>4</td><td>PVC folije</td><td>Perforirana PVC folija</td><td>PoKvadratu</td><td>1.800</td><td>30</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Šta ovo znači u praksi</h2>
+    <ul>
+      <li>Nova vrsta folije je novi red u Proizvodi i nekoliko redova u Sirine. Kod se ne menja.</li>
+      <li>Nova količina za vizit karte je novi red u CenovniRazredi.</li>
+      <li>Redosled proizvoda na sajtu je broj u RedosledPrikaza (manji ide pre). Vizit karte su gore Id 1, ali na sajtu dolaze posle folija. Kod se ne menja.</li>
+      <li>Novi dodatak, npr. „Dvostrana štampa +30%“, je novi red u Dodaci.</li>
+      <li>Fajlovi se ne čuvaju u bazi. U tabeli Fajlovi je samo podatak o fajlu, a sam fajl je na disku servera, van javnog foldera.</li>
+      <li>Slike proizvoda su javne. U SlikeProizvoda je samo putanja, bez celog URL-a.</li>
+    </ul>
+  </section>
+</main>
+
+</body>
+</html>

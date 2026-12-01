@@ -1,26 +1,394 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Boje PrintOnline-a (plan, deo 6.4). Tailwind od svake pravi klase:
+   --color-ink postaje text-ink, bg-ink, border-ink... */
+@theme {
+  --color-paper: #ffffff;
+  --color-surface: #f4f4f2;
+  --color-line: #deded9;
+  --color-ink: #121212;
+  --color-ink-muted: #5a5a55;
+  --color-brand: #0b7a3e;
+  /* Svetlija zelena, samo za tekst na tamnoj podlozi (prvi ekran). */
+  --color-brand-light: #45c97c;
+
+  /* Samo za tanku CMYK traku u futeru; crna je --color-ink. */
+  --color-print-cyan: #00aeef;
+  --color-print-magenta: #ec008c;
+  --color-print-yellow: #fff200;
 }
 
+/* Fontovi. "inline" je potrebno jer vrednosti dolaze iz promenljivih
+   koje next/font postavlja na <html> u layout.tsx. */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-heading: var(--font-titillium);
+  --font-sans: var(--font-plex-sans);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+/* Vidljiv fokus za rad tastaturom. */
+:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+/* Tamna površina kao puna crna štampa, sa zrnom papira: header na svim
+   stranicama i prvi ekran početne (hero-screen). Zrno je sitan šum iz
+   SVG filtera, koji se ponavlja kao pločica. Tekst na njoj je beo. */
+.ink-surface,
+.hero-screen {
+  background-color: #151515;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='z'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .3 -.11'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23z)'/%3E%3C/svg%3E");
+  color: #fff;
+}
+/* Na tamnoj površini fokus je svetlozelen, da se vidi. */
+.ink-surface :focus-visible,
+.hero-screen :focus-visible {
+  outline-color: var(--color-brand-light);
+}
+
+/* ---------------------------------------------------------------
+   Uvod pri otvaranju sajta (SiteIntro.tsx), ukupno 1 s:
+   0–0,25 s nožica P, 0,15–0,5 s krug se iscrta, 0,48–0,68 s
+   tačka, do 0,7 s znak stoji, 0,7–1 s sve izbledi.
+   --------------------------------------------------------------- */
+.site-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  /* Klikovi prolaze kroz uvod, da nikad ne blokira stranicu. */
+  pointer-events: none;
+  animation: intro-hide 1s ease-in both;
+}
+/* Na kraju je uvod sakriven (visibility: hidden) i tako ostaje. */
+@keyframes intro-hide {
+  0%, 70% { opacity: 1; visibility: visible; }
+  100% { opacity: 0; visibility: hidden; }
+}
+
+/* Dok uvod bledi, znak se malo uveća. */
+.intro-mark {
+  width: 72px;
+  animation: intro-mark-grow 1s ease-in both;
+}
+@keyframes intro-mark-grow {
+  0%, 70% { transform: scale(1); }
+  100% { transform: scale(1.12); }
+}
+
+/* Nožica raste odozgo nadole. */
+.intro-stem {
+  transform-box: fill-box;
+  transform-origin: top;
+  animation: intro-stem 0.25s ease-out both;
+}
+@keyframes intro-stem {
+  from { transform: scaleY(0); }
+}
+
+/* Krug se iscrtava od nožice, preko vrha, u krug (pathLength je 100). */
+.intro-ring-draw {
+  stroke-dasharray: 100;
+  animation: intro-ring 0.35s 0.15s ease-in-out both;
+}
+@keyframes intro-ring {
+  from { stroke-dashoffset: 100; }
+  to { stroke-dashoffset: 0; }
+}
+
+/* Tačka se pojavi iz ničega, sa malim odskokom. */
+.intro-dot {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: intro-dot 0.2s 0.48s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+@keyframes intro-dot {
+  from { transform: scale(0); }
+}
+
+/* Bez animacija na uređaju: nema ni uvoda. */
+@media (prefers-reduced-motion: reduce) {
+  .site-intro {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------------
+   Početna: prvi ekran (hero-screen), u page.tsx. Prelaz na proizvode je
+   običan skrol, bez zamućenja i lepljenja (odluka 22. 11. 2026); ivica
+   između njih je blaga dijagonala (24. 11. 2026).
+   --------------------------------------------------------------- */
+
+/* Prvi ekran: tamna podloga sa zrnom (boja i zrno su gore, uz
+   ink-surface) i svetlo koje sporo prelazi preko nje. */
+.hero-screen {
+  position: relative;
+  /* Prvi ekran je iznad sekcije sa proizvodima, koja se podvlači pod njega. */
+  z-index: 1;
+  overflow: hidden;
+  /* Svetlo (::before) ostaje ispod sadržaja, a iznad boje podloge. */
+  isolation: isolate;
+  /* Blagi dijagonalni prelaz: donja ivica je odsečena koso, levo je niža,
+     desno viša za 4vw. Odsečeni trougao je providan, pa se kroz njega vidi
+     papirna podloga proizvoda. Donji razmak je veći za istih 4vw, da kosa
+     ivica ne preseče sadržaj (animaciju desno). */
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 4vw), 0 100%);
+  padding-bottom: 4vw;
+}
+/* Sekcija sa proizvodima odmah posle prvog ekrana: podvlači se 4vw pod
+   njega, da popuni odsečeni trougao, a sadržaj spušta za isto toliko.
+   Podloga je jedan isti element, pa se papir i zrno nigde ne prekidaju. */
+.hero-screen + .paper-surface {
+  position: relative;
+  /* Listovi ispod su širi od ekrana; ovo seče višak, da nema skrola u stranu. */
+  overflow: hidden;
+  margin-top: -4vw;
+  padding-top: 4vw;
+}
+
+/* Dva lista papira koja proviruju ispod tamne ivice, kao ivice listova u
+   špilu (isto kao tabaci u animaciji porudžbine). Svaki list je običan
+   pravougaonik, malo širi od ekrana, zarotiran oko sredine svoje donje
+   ivice. Gornji deo lista je ispod prvog ekrana, pa se vidi samo tanka
+   traka. Uglovi su malo drugačiji od ugla tamne ivice (oko 2,3°), pa
+   razmak između listova nije svuda isti: zato izgledaju kao pravi listovi.
+   Sredina tamne kose ivice je 2vw od vrha sekcije; donja ivica lista je
+   za nekoliko piksela ispod toga. */
+.hero-screen + .paper-surface::before,
+.hero-screen + .paper-surface::after {
+  content: "";
+  position: absolute;
+  left: -5%;
+  width: 110%;
+  height: 10vw;
+  transform-origin: 50% 100%;
+  background-image: var(--grain-dark);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.14);
+  pointer-events: none;
+}
+/* Donji list: sivlji, proviruje dalje (20 px na sredini). */
+.hero-screen + .paper-surface::before {
+  top: calc(2vw + 20px - 10vw);
+  background-color: #e2e2dc;
+  transform: rotate(-2.55deg);
+}
+/* Gornji list: beo, odmah ispod tamne ivice (8 px na sredini). ::after se
+   crta posle ::before, pa je ovaj list iznad donjeg. */
+.hero-screen + .paper-surface::after {
+  top: calc(2vw + 8px - 10vw);
+  background-color: #fafaf7;
+  transform: rotate(-2deg);
+}
+.hero-screen::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 30%;
+  top: 30%;
+  width: 80vmax;
+  height: 80vmax;
+  margin: -40vmax 0 0 -40vmax;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 255 255 / 0.09), rgb(255 255 255 / 0.03) 55%, transparent);
+  pointer-events: none;
+}
+/* Svetlo se pomera samo ako korisnik nije isključio animacije. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-screen::before {
+    animation: hero-light-move 16s ease-in-out infinite alternate;
+  }
+}
+@keyframes hero-light-move {
+  from { transform: translate(-18vw, -12vh); }
+  to { transform: translate(34vw, 16vh); }
+}
+
+/* Tekst o Grafo dizajnu (HeroAbout.tsx). Svaka reč je u masci
+   (reveal-mask) i izlazi iza nje odozdo (reveal-word). Vreme se računa od
+   otvaranja stranice, kao i uvod (1 s), pa tekst kreće posle uvoda.
+   Reči istog reda kreću zajedno: --row (broj reda) i --rows (broj redova)
+   postavlja komponenta. Dok ih ne postavi, sve je kao jedan red. */
+.reveal-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  white-space: nowrap;
+}
+.reveal-word {
+  display: inline-block;
+}
+
+/* "Grafo dizajn" i zelen potez markera ispod. */
+.about-marker {
+  position: relative;
+  display: inline-block;
+  isolation: isolate;
+  color: #fff;
+  font-weight: 600;
+}
+.about-marker::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: -0.08em;
+  right: -0.15em;
+  bottom: 0.08em;
+  height: 0.24em;
+  border-radius: 0.3em 0.15em 0.25em 0.12em;
+  background: linear-gradient(90deg, rgb(69 201 124 / 0.85), #45c97c 15%, #45c97c 85%, rgb(69 201 124 / 0.9));
+  transform: rotate(-1.2deg);
+}
+
+/* Bez isključenih animacija: reči čekaju ispod maske i izlaze red po red,
+   a posle poslednjeg reda marker podvuče "Grafo dizajn" sleva nadesno.
+   Sa isključenim animacijama tekst i potez odmah stoje. */
+@media (prefers-reduced-motion: no-preference) {
+  .reveal-word {
+    animation: reveal-up 0.8s cubic-bezier(0.2, 0.65, 0.3, 1) both;
+    animation-delay: calc(1s + 250ms + var(--row, 0) * 140ms);
+  }
+  .about-marker::after {
+    animation: marker-draw 0.7s cubic-bezier(0.6, 0, 0.3, 1) both;
+    animation-delay: calc(1s + 800ms + var(--rows, 1) * 140ms);
+  }
+}
+@keyframes reveal-up {
+  from { transform: translateY(105%); }
+  to { transform: translateY(0); }
+}
+@keyframes marker-draw {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+/* Linkovi na "#proizvodi" (iz headera) skroluju glatko, ali samo na početnoj
+   i samo ako korisnik nije isključio animacije na uređaju. */
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.hero-screen) {
+    scroll-behavior: smooth;
+  }
+}
+
+/* ---------------------------------------------------------------
+   Animacija primera porudžbine na početnoj (OrderAnimation.tsx).
+   Špil tabaka: svaka scena je jedan tabak. Mesto u špilu (deck-place-0
+   je vrh) i odlazak (deck-leaving) postavlja komponenta.
+   Animacije unutar scene (anim-...) puste se jednom, kad se scena
+   pojavi; kašnjenje (animation-delay) dolazi iz komponente. "both"
+   znači: pre početka važi prvi kadar, a posle kraja ostaje poslednji.
+   --------------------------------------------------------------- */
+
+/* Tabak: beli list koji leži na tamnoj podlozi. */
+.deck-sheet {
+  background-color: var(--color-paper);
+  box-shadow: 0 2px 4px rgb(0 0 0 / 0.45), 0 26px 44px -12px rgb(0 0 0 / 0.75);
+  transition: transform 0.5s ease, opacity 0.35s ease, background-color 0.5s ease;
+}
+
+/* Tabaci su u špilu samo malo pomereni, pa je i pomak napred jedva primetan. */
+.deck-place-0 {
+  z-index: 4;
+  transform: rotate(0deg) translate(0, 0);
+}
+.deck-place-1 {
+  z-index: 3;
+  transform: rotate(-2deg) translate(-6px, 6px);
+  background-color: #f3f3f0;
+}
+.deck-place-2 {
+  z-index: 2;
+  transform: rotate(1.5deg) translate(6px, 10px);
+  background-color: #e9e9e5;
+}
+/* Četvrti stoji tačno iza trećeg i providan je, pa se ne vidi
+   ni dok se vraća na dno. */
+.deck-place-3 {
+  z-index: 1;
+  transform: rotate(1.5deg) translate(6px, 10px);
+  background-color: #e9e9e5;
+  opacity: 0;
+}
+
+/* Gornji tabak koji odlazi: samo izbledi, uz mali pomak ulevo. */
+.deck-leaving {
+  z-index: 5;
+  transform: rotate(-1deg) translate(-20px, 0);
+  opacity: 0;
+}
+
+/* Sadržaj novog gornjeg tabaka se blago pojavi, umesto da iskoči. */
+.deck-content {
+  animation: deck-content-in 0.3s ease-out both;
+}
+@keyframes deck-content-in {
+  from { opacity: 0; }
+}
+
+/* Traka otpremanja fajla. */
+.anim-fill {
+  animation: anim-fill-width 0.8s ease-out both;
+}
+
+@keyframes anim-fill-width {
+  from { width: 0%; }
+  to { width: 100%; }
+}
+
+/* Pojavljivanje: iz providnog, malo odozdo. */
+.anim-fade-in {
+  animation: anim-fade-in 0.25s ease-out both;
+}
+@keyframes anim-fade-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Nestajanje (natpis koji menja drugi natpis na istom mestu). */
+.anim-fade-out {
+  animation: anim-fade-out 0.15s ease-in both;
+}
+@keyframes anim-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+/* Kucanje broja od tri cifre: cifre su iste širine (tabular-nums),
+   pa steps(3) otkriva tačno jednu po jednu cifru. */
+.anim-type-digits {
+  display: inline-block;
+  animation: anim-reveal 0.4s steps(3, end) both;
+}
+
+/* Kucanje teksta: tekst se brzo otkriva s leva na desno. */
+.anim-type-text {
+  display: inline-block;
+  animation: anim-reveal 0.45s linear both;
+}
+
+@keyframes anim-reveal {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+/* Polje u koje se trenutno kuca dobija zelen okvir, pa se vrati na običan. */
+.anim-field-active {
+  animation: anim-field-active 0.55s;
+}
+@keyframes anim-field-active {
+  from, to { border-color: var(--color-brand); }
+}
+
+/* Pritisak na dugme: kratko se smanji i potamni. */
+.anim-press {
+  animation: anim-press 0.25s;
+}
+@keyframes anim-press {
+  0%, 100% { transform: scale(1); filter: none; }
+  50% { transform: scale(0.94); filter: brightness(0.85); }
 }
