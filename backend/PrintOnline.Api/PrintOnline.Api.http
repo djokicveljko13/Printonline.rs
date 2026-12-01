@@ -22,3 +22,39 @@ GET {{PrintOnline.Api_HostAddress}}/api/proizvodi/ne-postoji
 Accept: application/json
 
 ###
+
+# Cena po komadu, tiraž postoji: treba 200 i cena 2900
+GET {{PrintOnline.Api_HostAddress}}/api/proizvodi/vizit-karte/cena?kolicina=250
+Accept: application/json
+
+###
+
+# Tiraž koji ne postoji: treba 400 i greška da tiraž od 300 kom ne postoji
+GET {{PrintOnline.Api_HostAddress}}/api/proizvodi/vizit-karte/cena?kolicina=300
+Accept: application/json
+
+###
+
+# Proizvod po komadu bez količine: treba 400 i "Izaberite količinu."
+GET {{PrintOnline.Api_HostAddress}}/api/proizvodi/vizit-karte/cena
+Accept: application/json
+
+###
+
+# Cena po m² (2 m² x 1600): treba 200 i cena 3200
+GET {{PrintOnline.Api_HostAddress}}/api/proizvodi/cerada/cena?sirinaCm=200&visinaCm=100
+Accept: application/json
+
+###
+
+# Fali visina: treba 400 i "Unesite širinu i visinu."
+GET {{PrintOnline.Api_HostAddress}}/api/proizvodi/cerada/cena?sirinaCm=200
+Accept: application/json
+
+###
+
+# Nepostojeći proizvod: treba 404
+GET {{PrintOnline.Api_HostAddress}}/api/proizvodi/ne-postoji/cena?kolicina=100
+Accept: application/json
+
+###

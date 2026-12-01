@@ -50,6 +50,21 @@ public class ObracunCeneTests
     }
 
     [Fact]
+    public void ZaKomad_PolaDinara_ZaokruzujeSeNavise()
+    {
+        // 4215 x 1,10 = 4636,5. Pola dinara ide naviše, na 4637.
+        // Bankarsko zaokruživanje (ToEven) bi dalo 4636.
+        var razredi = new List<CenovniRazred>
+        {
+            new CenovniRazred { Kolicina = 500, Cena = 4215m }
+        };
+
+        var rezultat = ObracunCene.ZaKomad(razredi, 500, new List<decimal> { 10m });
+
+        Assert.Equal(4637m, rezultat.Cena);
+    }
+
+    [Fact]
     public void ZaKvadrat_ObicnaPovrsina_VracaCenuPovrsine()
     {
         var rezultat = ObracunCene.ZaKvadrat(1600m, 200, 100, new List<decimal>());

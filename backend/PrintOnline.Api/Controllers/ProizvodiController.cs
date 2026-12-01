@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using PrintOnline.Api.Data;
 using PrintOnline.Api.Dtos;
 using PrintOnline.Api.Models;
+using PrintOnline.Api.Pricing;
 
 namespace PrintOnline.Api.Controllers;
 
@@ -109,5 +110,59 @@ public class ProizvodiController : ControllerBase
         }
 
         return dto;
+    }
+
+    // GET /api/proizvodi/vizit-karte/cena?kolicina=250
+    // GET /api/proizvodi/cerada/cena?sirinaCm=200&visinaCm=100
+    // Vraća cenu za izabranu količinu (po komadu) ili mere (po m²).
+    // Cenu računa ObracunCene; ovde samo proveravamo šta je stiglo i pozivamo obračun.
+    // 404 ako proizvoda nema, 400 sa porukom ako parametri fale ili nisu dobri.
+    [HttpGet("{slug}/cena")]
+    public async Task<ActionResult<CenaDto>> GetCena(
+        string slug,
+        // int? jer je parametar koji nije poslat null; tako razlikujemo "nije poslato" od 0.
+        [FromQuery] int? kolicina,
+        [FromQuery] int? sirinaCm,
+        [FromQuery] int? visinaCm)
+    {
+        var proizvod = await _db.Proizvodi
+            .Include(p => p.CenovniRazredi)
+            .FirstOrDefaultAsync(p => p.Slug == slug && p.Aktivan);
+
+        if (proizvod == null)
+        {
+            return NotFound();
+        }
+
+        // Dodaci još ne postoje u bazi; kad se dodaju, ovde ćemo ubaciti njihove procente.
+        var procentiDodataka = new List<decimal>();
+
+        RezultatObracuna rezultat;
+
+        if (proizvod.NacinObracuna == NacinObracuna.PoKomadu)
+        {
+            if (kolicina == null)
+            {
+                return BadRequest(new GreskaDto { Greska = "Izaberite količinu." });
+            }
+
+            rezultat = ObracunCene.ZaKomad(proizvod.CenovniRazredi, kolicina.Value, procentiDodataka);
+        }
+        else
+        {
+            if (sirinaCm == null || visinaCm == null)
+            {
+                return BadRequest(new GreskaDto { Greska = "Unesite širinu i visinu." });
+            }
+
+            rezultat = ObracunCene.ZaKvadrat(proizvod.CenaPoKvadratu, sirinaCm.Value, visinaCm.Value, procentiDodataka);
+        }
+
+        if (rezultat.Greska != null)
+        {
+            return BadRequest(new GreskaDto { Greska = rezultat.Greska });
+        }
+
+        return new CenaDto { Cena = rezultat.Cena!.Value };
     }
 }
