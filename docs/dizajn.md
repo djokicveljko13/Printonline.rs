@@ -62,7 +62,8 @@ Tokeni su u [globals.css](../frontend/app/globals.css) (`@theme`); Tailwind od s
 - **Kartica proizvoda:** slika uvek iste razmere (na početnoj uzorak materijala, u katalogu fotografija 4:3), naziv, jedna rečenica o tome za šta služi, cena „od“ sa jedinicom i jedno dugme.
 - **Stranica proizvoda:** levo fotografije, desno konfigurator koji ostaje vidljiv pri skrolovanju. Na telefonu su cena i „Dodaj u korpu“ u traci na dnu ekrana.
 - **Forme:** naziv polja iznad polja, velike površine za dodir, a kad kupac pogreši, ništa se ne briše.
-- **Pristupačnost bez ARIA atributa** (Veljko ih ne želi dok uči): pravi HTML elementi (`button`, `label`, `nav`, `fieldset`), kontrast najmanje 4,5:1, vidljiv fokus (na tamnoj površini svetlozelen) i rad tastaturom. Status se nikad ne prikazuje samo bojom, uvek i tekstom.
+- **Pristupačnost bez ARIA atributa** (Veljko ih ne želi dok uči): pravi HTML elementi (`button`, `label`, `nav`, `fieldset`), kontrast najmanje 4,5:1, vidljiv fokus (na tamnoj površini svetlozelen) i rad tastaturom. Status se nikad ne prikazuje samo bojom, uvek i tekstom. **Izuzetak (1. 12. 2026):** u komponentama koje kopira shadcn/ui (`components/ui/`) ARIA ostaje, jer ih Radix koristi za ponašanje; u našim komponentama je i dalje ne pišemo.
+- **shadcn/ui (odluka 1. 12. 2026):** koristimo ga zbog ponašanja (dijalozi, fioka za korpu, polja, izbor), uvek obučenog u naše boje i fontove iz ovog dokumenta, nikad u podrazumevanom shadcn izgledu.
 - **Pokret:** skoro ga nema, i nema animacija koje se pojavljuju pri skrolovanju. Izuzeci, svi samo CSS-om i svi se gase kad su na uređaju isključene animacije:
   - animacija porudžbine kao špil tabaka (deo 6);
   - tekst ispod naslova koji se jednom, pri učitavanju, otkrije red po red, i potez markera ispod „Grafo dizajn“ (deo 6);
@@ -125,6 +126,7 @@ Statički export nema automatsku optimizaciju slika, pa fotografije unapred prip
 - Kategorije u headeru i na početnoj (vraćaju se kad stigne više proizvoda).
 - Dve boje za istu radnju, prekidač „Svetao/Taman“, „Ili pozovite 064…“ kao glavna radnja, 17 proizvoda u jednoj mreži.
 - Skrol biblioteke (GSAP, Lenis) i zaključan skrol.
+- Tri varijante početne od 1. 12. 2026 („ne sviđa mi se nijedna“): (A) svetao prvi ekran sa tri uzorka kao listovima na stolu i dugmadima „Izaberi proizvod“ / „Kako poručiti“; (B) isti raspored na tamnom prvom ekranu; (C) sadašnji tamni ekran sa špilom, uz ista dugmad. Sve tri su imale i skoro belu podlogu ispod „Na čemu štampamo“. Novi dizajn početne Veljko radi u Figmi.
 
 ## 11. Gde je šta u kodu
 

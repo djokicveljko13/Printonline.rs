@@ -26,7 +26,10 @@ Odobreno 18. 11. 2026, očišćeno i ažurirano 21. 11. 2026. Pravila rada su u 
 - Obračun cene na serveru (1. 12. 2026): `Pricing/ObracunCene.cs` (po komadu, po m² po meri kupca, dodaci, zaokruživanje) i `GET /api/proizvodi/{slug}/cena?kolicina=` ili `?sirinaCm=&visinaCm=`, uz `&dodatak=`. Pokriveno sa 20 xUnit testova (`backend/PrintOnline.Api.Tests`).
 - Frontend: header sa pretragom, futer, uvod sa znakom P; početna sa nižim prvim ekranom (naslov, tekst o Grafo dizajnu, špil tabaka) i sekcijom „Na čemu štampamo“, gde je svaki proizvod uzorak materijala; `/proizvodi` sa pretragom; stranica proizvoda `/proizvodi/[slug]` (opis ugrađen pri build-u, cena iz API-ja u browseru). Lint i build prolaze.
 
-**Sledeće:** kalkulator na stranici proizvoda (deo 8, Faza 2, korak 2, frontend deo); API za cenu je gotov. Odluke od 1. 12. 2026: kalkulator se pravi u postojećem stilu (Tailwind, `dizajn.md`), a odmah posle njega dolazi posebna celina za redizajn sa shadcn/ui i ponekim React Bits efektom; cena se računa uživo na serveru dok kupac bira (400 ms posle poslednjeg kucanja), browser je nikad ne računa sam; `ProductPrice.tsx` zamenjuje kalkulator. „Dodaj u korpu“ dolazi sa korpom.
+- Kalkulator na stranici proizvoda (1. 12. 2026): `components/PriceCalculator.tsx` (tiraži, mere, dodaci); ukupnu cenu uvek računa server, uživo (400 ms posle poslednjeg kucanja, zaštita od zastarelog odgovora). „Dodaj u korpu“ dolazi sa korpom.
+- shadcn/ui postavljen (1. 12. 2026, Radix, obučen u naše boje i fontove; vidi `dizajn.md`, deo 5); za sada se koristi samo Checkbox (dodaci u kalkulatoru).
+
+**Sledeće:** redizajn. Početnu (prvi ekran i podloga) Veljko crta u Figmi; tri varijante od 1. 12. su odbijene (`dizajn.md`, deo 10). Stranica proizvoda: dve kolone (levo uzorak i „O proizvodu“, desno konfigurator koji ostaje vidljiv), putanja „Proizvodi / …“, cena po komadu uz tiraž, ostale shadcn komponente, mesto za „Dodaj u korpu“; proveriti izgled na telefonu.
 
 ## 3. Po čemu se izdvajamo
 

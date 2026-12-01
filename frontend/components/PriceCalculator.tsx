@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Checkbox } from "@/components/ui/checkbox";
 
 // Samo polja koja koristimo iz ProizvodDetaljiDto u backendu.
 type CenovniRazred = {
@@ -323,17 +324,18 @@ export default function PriceCalculator({ slug }: PriceCalculatorProps) {
         <fieldset className="mt-6">
           <legend className="pb-2 text-sm text-ink-muted">Dodaci</legend>
           {proizvod.dodaci.map((dodatak) => (
-            <label key={dodatak.id} className="flex cursor-pointer items-center gap-3 py-1.5">
-              <input
-                type="checkbox"
-                className="h-4 w-4 accent-brand"
+            <div key={dodatak.id} className="flex items-center gap-3 py-1.5">
+              {/* shadcn Checkbox: izgleda isto u svakom browseru. id + htmlFor povezuju tekst sa kvačicom,
+                  pa klik na tekst takođe uključi dodatak. */}
+              <Checkbox
+                id={`dodatak-${dodatak.id}`}
                 checked={izabraniDodaci.includes(dodatak.id)}
-                onChange={() => promeniDodatak(dodatak.id)}
+                onCheckedChange={() => promeniDodatak(dodatak.id)}
               />
-              <span>
+              <label htmlFor={`dodatak-${dodatak.id}`} className="cursor-pointer">
                 {dodatak.naziv} (+{formatirajIznos(dodatak.procenatPovecanja)}%)
-              </span>
-            </label>
+              </label>
+            </div>
           ))}
         </fieldset>
       )}
