@@ -148,7 +148,8 @@ Fajl kupca ili dizajn iz dizajnera. U bazi je samo podatak o fajlu, a sam fajl j
 ## Dogovorena pravila obračuna
 
 - **Po komadu:** cena tiraža × (1 + zbir procenata / 100).
-- **Po kvadratu:** površina (širina × visina, najmanje 1 m²) × cena po m² × (1 + zbir procenata / 100). Površina je tačna, ne zaokružuje se na ceo m².
+- **Po kvadratu:** površina (širina × visina, najmanje 1 m²) × cena po m² × (1 + zbir procenata / 100). Površina je tačna, ne zaokružuje se na ceo m². Računa se **po meri kupca**, ne po širini role koja se troši (odluka 1. 12. 2026).
+- **Granice mera:** visina nema gornju granicu. Širina ima (najveća širina materijala), ali je za sada ne proveravamo; dolazi uz tabelu `Sirine`.
 - Procenti se **sabiraju**.
 - Konačna cena se zaokružuje **jednom, na kraju**, na ceo dinar, a 0,5 ide naviše: `Math.Round(cena, 0, MidpointRounding.AwayFromZero)`.
 - Novac je `decimal` u C#-u i `numeric` u PostgreSQL-u.
