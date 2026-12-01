@@ -34,4 +34,7 @@ public class Proizvod
 
     // Samo za proizvode po komadu: tiraži i cene. Nije kolona, nego veza.
     public List<CenovniRazred> CenovniRazredi { get; set; } = new();
+
+    // Dodaci koje kupac može da uključi uz ovaj proizvod (npr. plastifikacija). Nije kolona, nego veza.
+    public List<Dodatak> Dodaci { get; set; } = new();
 }

@@ -46,6 +46,32 @@ namespace PrintOnline.Api.Migrations
                     b.ToTable("CenovniRazredi");
                 });
 
+            modelBuilder.Entity("PrintOnline.Api.Models.Dodatak", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Naziv")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("ProcenatPovecanja")
+                        .HasColumnType("numeric");
+
+                    b.Property<int>("ProizvodId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProizvodId", "Naziv")
+                        .IsUnique();
+
+                    b.ToTable("Dodaci");
+                });
+
             modelBuilder.Entity("PrintOnline.Api.Models.Kategorija", b =>
                 {
                     b.Property<int>("Id")
@@ -134,6 +160,17 @@ namespace PrintOnline.Api.Migrations
                     b.Navigation("Proizvod");
                 });
 
+            modelBuilder.Entity("PrintOnline.Api.Models.Dodatak", b =>
+                {
+                    b.HasOne("PrintOnline.Api.Models.Proizvod", "Proizvod")
+                        .WithMany("Dodaci")
+                        .HasForeignKey("ProizvodId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Proizvod");
+                });
+
             modelBuilder.Entity("PrintOnline.Api.Models.Proizvod", b =>
                 {
                     b.HasOne("PrintOnline.Api.Models.Kategorija", "Kategorija")
@@ -153,6 +190,8 @@ namespace PrintOnline.Api.Migrations
             modelBuilder.Entity("PrintOnline.Api.Models.Proizvod", b =>
                 {
                     b.Navigation("CenovniRazredi");
+
+                    b.Navigation("Dodaci");
                 });
 #pragma warning restore 612, 618
         }

@@ -78,6 +78,24 @@ UPDATE "Proizvodi" SET "RedosledPrikaza" = 150 WHERE "Slug" = 'flajeri-a4';
 
 COMMIT;
 
+-- 6. Probni dodaci. Procenti su IZMIŠLJENI. 30 znači +30%.
+--    Pokreće se SAMO ova sekcija (BEGIN do COMMIT) ako su sekcije 1-5 već unete.
+--    Vezujemo preko Slug-a, kao u sekciji 4.
+BEGIN;
+
+INSERT INTO "Dodaci" ("ProizvodId", "Naziv", "ProcenatPovecanja")
+SELECT p."Id", v.naziv, v.procenat
+FROM "Proizvodi" p
+JOIN (VALUES
+  ('vizit-karte', 'Plastifikacija',    20),
+  ('vizit-karte', 'Zaobljeni uglovi',  10),
+  ('flajeri-a5',  'Dvostrana štampa',  40),
+  ('cerada',      'Ringlovanje',       10)
+) AS v(slug, naziv, procenat) ON p."Slug" = v.slug;
+
+COMMIT;
+
 -- Provera posle pokretanja (pokreni posebno):
 --   SELECT "RedosledPrikaza", "Naziv", "NacinObracuna", "CenaPoKvadratu" FROM "Proizvodi" ORDER BY "RedosledPrikaza";   -- 15 redova, nijedan sa 0
 --   SELECT p."Naziv", c."Kolicina", c."Cena" FROM "CenovniRazredi" c JOIN "Proizvodi" p ON p."Id" = c."ProizvodId" ORDER BY p."Id", c."Kolicina";   -- 19 redova
+--   SELECT p."Naziv", d."Naziv", d."ProcenatPovecanja" FROM "Dodaci" d JOIN "Proizvodi" p ON p."Id" = d."ProizvodId" ORDER BY p."Id", d."Id";   -- 4 reda

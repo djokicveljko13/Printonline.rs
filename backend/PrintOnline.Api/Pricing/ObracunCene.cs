@@ -72,4 +72,42 @@ public static class ObracunCene
 
         return new RezultatObracuna { Cena = konacnaCena };
     }
+
+    // Pretvara ID-jeve dodataka koje je kupac izabrao u procente iz baze.
+    // Procenti se uvek čitaju iz dodataka ovog proizvoda, nikad iz zahteva.
+    public static RezultatDodataka ProcentiDodataka(List<Dodatak> dodaciProizvoda, List<int> izabraniIds)
+    {
+        var procenti = new List<decimal>();
+        var vecVidjeniIds = new List<int>();
+
+        foreach (var izabraniId in izabraniIds)
+        {
+            // Isti ID dva puta bi sabrao isti procenat dva puta, pa to odbijamo.
+            if (vecVidjeniIds.Contains(izabraniId))
+            {
+                return new RezultatDodataka { Greska = "Isti dodatak je izabran dva puta." };
+            }
+
+            vecVidjeniIds.Add(izabraniId);
+
+            Dodatak? nadjenDodatak = null;
+            foreach (var dodatak in dodaciProizvoda)
+            {
+                if (dodatak.Id == izabraniId)
+                {
+                    nadjenDodatak = dodatak;
+                    break;
+                }
+            }
+
+            if (nadjenDodatak == null)
+            {
+                return new RezultatDodataka { Greska = "Izabrani dodatak ne postoji za ovaj proizvod." };
+            }
+
+            procenti.Add(nadjenDodatak.ProcenatPovecanja);
+        }
+
+        return new RezultatDodataka { Procenti = procenti };
+    }
 }

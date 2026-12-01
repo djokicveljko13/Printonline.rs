@@ -17,6 +17,7 @@ public class AppDbContext : DbContext
     public DbSet<Kategorija> Kategorije => Set<Kategorija>();
     public DbSet<Proizvod> Proizvodi => Set<Proizvod>();
     public DbSet<CenovniRazred> CenovniRazredi => Set<CenovniRazred>();
+    public DbSet<Dodatak> Dodaci => Set<Dodatak>();
 
     // Pravila koja se ne vide iz samih klasa.
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -35,6 +36,9 @@ public class AppDbContext : DbContext
 
         // Isti proizvod ne sme dva puta da ima istu količinu (npr. dva reda "100 kom").
         modelBuilder.Entity<CenovniRazred>().HasIndex(c => new { c.ProizvodId, c.Kolicina }).IsUnique();
+
+        // Isti proizvod ne sme dva puta da ima dodatak istog naziva.
+        modelBuilder.Entity<Dodatak>().HasIndex(d => new { d.ProizvodId, d.Naziv }).IsUnique();
 
         // U bazi se čuva tekst "PoKomadu" ili "PoKvadratu", a ne broj 0 ili 1,
         // da se u pgAdmin-u i u SQL skriptama odmah vidi šta znači.

@@ -78,8 +78,10 @@ Samo za `PoKvadratu`. Kupac bira širinu iz liste, a visinu unosi sam.
 |---|---|
 | Id | PK |
 | ProizvodId | FK → Proizvodi |
-| Naziv | |
+| Naziv | par (ProizvodId, Naziv) mora biti jedinstven |
 | ProcenatPovecanja | `decimal`, npr. 30 znači +30% |
+
+Browser šalje samo ID izabranih dodataka; procenat se uvek čita iz ove tabele. ID koji ne pripada proizvodu ili isti ID poslat dva puta API odbija (`ObracunCene.ProcentiDodataka`, pokriveno testovima).
 
 ### SlikeProizvoda
 Slike su javne. Fajl je na disku, a u bazi je samo putanja (ne ceo URL), da se promena adrese menja na jednom mestu.
@@ -167,6 +169,8 @@ Fajl kupca ili dizajn iz dizajnera. U bazi je samo podatak o fajlu, a sam fajl j
 - Najveća dozvoljena veličina fajla (podešavanje, ne deo šeme).
 - Lista statusa porudžbine. Predlog je u [planu funkcionalnosti](../../docs/plan-funkcionalnosti.md), deo 4.3.
 - Da li dodaci ikad treba da budu „jedno od više“ (npr. mat ili sjaj). Ako da, dodaje se grupa u `Dodaci`.
+- **Dodaci koji nisu procenat (pitanje za tatu, 1. 12. 2026):** ringle na ceradi verovatno idu po komadu, podramnik po dužini. Ako je tako, `Dodaci` dobija kolonu za način naplate. Do tada su svi dodaci procenat, a probni procenti su izmišljeni.
+- **`Sirine` odložene (1. 12. 2026):** cena se računa po meri kupca, pa lista širina role nije potrebna. Kad dođe granica širine, verovatno je dovoljna kolona `NajvecaSirinaCm` u `Proizvodi` umesto tabele.
 - Da li `IzabraniDodaci` treba `DodatakId` (pokazivač na šifarnik), pored kopije.
 
 Pitanja iz [plana funkcionalnosti](../../docs/plan-funkcionalnosti.md) (18. 11. 2026). Šema se zbog njih još ne menja:
@@ -188,6 +192,7 @@ Pitanja iz [plana funkcionalnosti](../../docs/plan-funkcionalnosti.md) (18. 11. 
 
 ## Rešeno
 
+- Dodaci u bazi: tabela `Dodaci` (1. 12. 2026, migracija `DodaciProizvoda`), probni dodaci u `probni-podaci.sql`, sekcija 6.
 - Redosled proizvoda na sajtu: dodata kolona `Proizvodi.RedosledPrikaza` (24. 11. 2026, migracija `DodatRedosledPrikazaProizvoda`). API ređa po njoj, a pri istom broju po nazivu; redosled kategorije više ne utiče na listu proizvoda. Prvo folije, flajeri na kraju (A6, A5, A4); brojevi za probne podatke su u `probni-podaci.sql`, sekcija 5.
 - Kratak opis proizvoda: dodata kolona `KratakOpis` (21. 11. 2026). Kategorije ostaju u šemi i svaki proizvod ima kategoriju. Enum se zove `NacinObracuna`.
 - PDV: firma nije u sistemu PDV-a, pa je svaka cena u bazi konačna, bez PDV-a (18. 11. 2026). Ako firma kasnije uđe u PDV, cene se preračunavaju.

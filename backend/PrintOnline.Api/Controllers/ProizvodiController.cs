@@ -82,6 +82,7 @@ public class ProizvodiController : ControllerBase
     {
         var proizvod = await _db.Proizvodi
             .Include(p => p.CenovniRazredi)
+            .Include(p => p.Dodaci)
             .FirstOrDefaultAsync(p => p.Slug == slug && p.Aktivan);
 
         // Nema takvog proizvoda ili je isključen: 404.
@@ -109,6 +110,16 @@ public class ProizvodiController : ControllerBase
             });
         }
 
+        foreach (var dodatak in proizvod.Dodaci.OrderBy(d => d.Id))
+        {
+            dto.Dodaci.Add(new DodatakDto
+            {
+                Id = dodatak.Id,
+                Naziv = dodatak.Naziv,
+                ProcenatPovecanja = dodatak.ProcenatPovecanja
+            });
+        }
+
         return dto;
     }
 
@@ -123,10 +134,13 @@ public class ProizvodiController : ControllerBase
         // int? jer je parametar koji nije poslat null; tako razlikujemo "nije poslato" od 0.
         [FromQuery] int? kolicina,
         [FromQuery] int? sirinaCm,
-        [FromQuery] int? visinaCm)
+        [FromQuery] int? visinaCm,
+        // Dodaci se šalju kao ?dodatak=1&dodatak=2; ako nijedan nije poslat, lista je prazna.
+        [FromQuery] List<int> dodatak)
     {
         var proizvod = await _db.Proizvodi
             .Include(p => p.CenovniRazredi)
+            .Include(p => p.Dodaci)
             .FirstOrDefaultAsync(p => p.Slug == slug && p.Aktivan);
 
         if (proizvod == null)
@@ -134,8 +148,14 @@ public class ProizvodiController : ControllerBase
             return NotFound();
         }
 
-        // Dodaci još ne postoje u bazi; kad se dodaju, ovde ćemo ubaciti njihove procente.
-        var procentiDodataka = new List<decimal>();
+        var rezultatDodataka = ObracunCene.ProcentiDodataka(proizvod.Dodaci, dodatak);
+
+        if (rezultatDodataka.Greska != null)
+        {
+            return BadRequest(new GreskaDto { Greska = rezultatDodataka.Greska });
+        }
+
+        var procentiDodataka = rezultatDodataka.Procenti;
 
         RezultatObracuna rezultat;
 

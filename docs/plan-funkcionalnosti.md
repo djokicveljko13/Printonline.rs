@@ -18,14 +18,15 @@ Odobreno 18. 11. 2026, očišćeno i ažurirano 21. 11. 2026. Pravila rada su u 
 
 **Napomena o obimu:** prva verzija je veća nego u prvobitnom CLAUDE.md (korpa, kartica, status i ispravka fajla preko linka, dizajner), pa je put do puštanja duži. Zato gradimo deo po deo. Ugovor sa bankom tata treba da pokrene odmah, jer traje nedeljama i ne zavisi od nas.
 
-## 2. Gde smo (24. 11. 2026)
+## 2. Gde smo (1. 12. 2026)
 
 **Urađeno:**
-- Šema baze (10 tabela). U bazi su tabele kataloga (`Kategorije`, `Proizvodi`, `CenovniRazredi`) sa probnim podacima: 15 proizvoda, izmišljene cene. Migracije: `KatalogProizvoda`, `DodatRedosledPrikazaProizvoda`.
-- Backend: EF Core, `GET /api/proizvodi` (aktivni proizvodi po `RedosledPrikaza`, sa cenom „od“) i `GET /api/proizvodi/{slug}`, CORS samo u razvoju.
+- Šema baze (10 tabela). U bazi su tabele kataloga (`Kategorije`, `Proizvodi`, `CenovniRazredi`, `Dodaci`) sa probnim podacima: 15 proizvoda, izmišljene cene i dodaci. Migracije: `KatalogProizvoda`, `DodatRedosledPrikazaProizvoda`, `DodaciProizvoda`.
+- Backend: EF Core, `GET /api/proizvodi` (aktivni proizvodi po `RedosledPrikaza`, sa cenom „od“) i `GET /api/proizvodi/{slug}` (sa dodacima), CORS samo u razvoju.
+- Obračun cene na serveru (1. 12. 2026): `Pricing/ObracunCene.cs` (po komadu, po m² po meri kupca, dodaci, zaokruživanje) i `GET /api/proizvodi/{slug}/cena?kolicina=` ili `?sirinaCm=&visinaCm=`, uz `&dodatak=`. Pokriveno sa 20 xUnit testova (`backend/PrintOnline.Api.Tests`).
 - Frontend: header sa pretragom, futer, uvod sa znakom P; početna sa nižim prvim ekranom (naslov, tekst o Grafo dizajnu, špil tabaka) i sekcijom „Na čemu štampamo“, gde je svaki proizvod uzorak materijala; `/proizvodi` sa pretragom; stranica proizvoda `/proizvodi/[slug]` (opis ugrađen pri build-u, cena iz API-ja u browseru). Lint i build prolaze.
 
-**Sledeće:** obračun cene (deo 8, Faza 2, korak 2): API sa testovima, pa kalkulator.
+**Sledeće:** kalkulator na stranici proizvoda (deo 8, Faza 2, korak 2, frontend deo); API za cenu je gotov.
 
 ## 3. Po čemu se izdvajamo
 
@@ -176,7 +177,7 @@ Raspored ključnih ekrana: početna je opisana u [dizajn.md](dizajn.md). **Proiz
 
 **Faza 2: prva verzija, deo po deo.** Svaki deo prolazi ceo tok (baza → API → ekran):
 1. **Katalog sa test podacima (urađeno 24. 11. 2026):** EF Core i prva migracija, probni proizvodi, `GET /api/proizvodi`, CORS samo u razvoju, stranica `/proizvodi` sa pretragom, sekcija na početnoj sa uzorcima materijala, ručni redosled proizvoda, futer sa pravim proizvodima, stranica proizvoda.
-2. **Obračun cene (sledeće):** API sa testovima → kalkulator.
+2. **Obračun cene:** API sa testovima (urađeno 1. 12. 2026) → kalkulator (sledeće).
 3. Slanje fajla i osnovna provera.
 4. Korpa i porudžbina sa pouzećem i predračunom, i mejlovi.
 5. Admin: prijava, lista, detalj, status sa automatskim mejlovima.
@@ -234,7 +235,7 @@ Raspored ključnih ekrana: početna je opisana u [dizajn.md](dizajn.md). **Proiz
 3. Granice DPI iz dela 5 (polazne su moje pretpostavke).
 4. Fontovi u dizajneru i ćirilica.
 
-**Čeka tatu:** popularne mere za svaki proizvod po m² (npr. 100 × 70 cm za izlog); najveća veličina fajla; dodaci po proizvodu i da li je podramnik uključen u cenu platna; posle koliko dana se porudžbina otkazuje ako kupac ne pošalje ispravljen fajl; rok izrade po proizvodu (pretpostavka: 2 do 3 radna dana za sve); pragovi DPI; Uslovi kupovine i Politika privatnosti (pišu pravnik ili knjigovođa).
+**Čeka tatu:** popularne mere za svaki proizvod po m² (npr. 100 × 70 cm za izlog); najveća veličina fajla; dodaci po proizvodu, da li se naplaćuju procentom ili po komadu/dužini (ringle, podramnik) i da li je podramnik uključen u cenu platna; posle koliko dana se porudžbina otkazuje ako kupac ne pošalje ispravljen fajl; rok izrade po proizvodu (pretpostavka: 2 do 3 radna dana za sve); pragovi DPI; Uslovi kupovine i Politika privatnosti (pišu pravnik ili knjigovođa).
 
 **Čeka knjigovođu:** pet pitanja iz dela 10.
 

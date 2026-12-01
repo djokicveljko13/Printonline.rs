@@ -58,3 +58,36 @@ GET {{PrintOnline.Api_HostAddress}}/api/proizvodi/ne-postoji/cena?kolicina=100
 Accept: application/json
 
 ###
+
+# Dodaci: pravi ID-jevi se vide u GET /api/proizvodi/vizit-karte (polje dodaci).
+# U probnoj bazi su verovatno: 1 = Plastifikacija (vizit karte, 20%), 2 = Zaobljeni uglovi (vizit karte, 10%),
+# 3 = Dvostrana štampa (flajeri A5, 40%), 4 = Ringlovanje (cerada, 10%).
+# Vizit karte + plastifikacija: treba 200 i cena 3480 (2900 x 1,20)
+GET {{PrintOnline.Api_HostAddress}}/api/proizvodi/vizit-karte/cena?kolicina=250&dodatak=1
+Accept: application/json
+
+###
+
+# Dva dodatka (procenti se sabiraju): treba 200 i cena 3770 (2900 x 1,30)
+GET {{PrintOnline.Api_HostAddress}}/api/proizvodi/vizit-karte/cena?kolicina=250&dodatak=1&dodatak=2
+Accept: application/json
+
+###
+
+# Cerada + ringlovanje: treba 200 i cena 3520 (3200 x 1,10)
+GET {{PrintOnline.Api_HostAddress}}/api/proizvodi/cerada/cena?sirinaCm=200&visinaCm=100&dodatak=4
+Accept: application/json
+
+###
+
+# Ringlovanje je dodatak cerade, ne vizit karti: treba 400 i "Izabrani dodatak ne postoji za ovaj proizvod."
+GET {{PrintOnline.Api_HostAddress}}/api/proizvodi/vizit-karte/cena?kolicina=250&dodatak=4
+Accept: application/json
+
+###
+
+# Isti dodatak dva puta: treba 400 i "Isti dodatak je izabran dva puta."
+GET {{PrintOnline.Api_HostAddress}}/api/proizvodi/vizit-karte/cena?kolicina=250&dodatak=1&dodatak=1
+Accept: application/json
+
+###

@@ -139,4 +139,59 @@ public class ObracunCeneTests
 
         Assert.Equal(325000000m, rezultat.Cena);
     }
+
+    // Dodaci jednog proizvoda, kao da su učitani iz baze.
+    private static List<Dodatak> NapraviDodatke()
+    {
+        return new List<Dodatak>
+        {
+            new Dodatak { Id = 1, Naziv = "Plastifikacija", ProcenatPovecanja = 30m },
+            new Dodatak { Id = 2, Naziv = "Zaobljeni uglovi", ProcenatPovecanja = 20m }
+        };
+    }
+
+    [Fact]
+    public void ProcentiDodataka_NistaIzabrano_VracaPraznuListu()
+    {
+        var rezultat = ObracunCene.ProcentiDodataka(NapraviDodatke(), new List<int>());
+
+        Assert.Empty(rezultat.Procenti);
+        Assert.Null(rezultat.Greska);
+    }
+
+    [Fact]
+    public void ProcentiDodataka_JedanDodatak_VracaNjegovProcenat()
+    {
+        var rezultat = ObracunCene.ProcentiDodataka(NapraviDodatke(), new List<int> { 1 });
+
+        Assert.Equal(new List<decimal> { 30m }, rezultat.Procenti);
+        Assert.Null(rezultat.Greska);
+    }
+
+    [Fact]
+    public void ProcentiDodataka_DvaDodatka_VracaObaProcenta()
+    {
+        var rezultat = ObracunCene.ProcentiDodataka(NapraviDodatke(), new List<int> { 1, 2 });
+
+        Assert.Equal(new List<decimal> { 30m, 20m }, rezultat.Procenti);
+        Assert.Null(rezultat.Greska);
+    }
+
+    [Fact]
+    public void ProcentiDodataka_DodatakDrugogProizvoda_VracaGresku()
+    {
+        // Id 99 nije dodatak ovog proizvoda (npr. neko je ručno promenio adresu).
+        var rezultat = ObracunCene.ProcentiDodataka(NapraviDodatke(), new List<int> { 99 });
+
+        Assert.False(string.IsNullOrWhiteSpace(rezultat.Greska));
+    }
+
+    [Fact]
+    public void ProcentiDodataka_IstiDodatakDvaPuta_VracaGresku()
+    {
+        // Bez ove provere bi se 30% sabralo dva puta i kupac bi platio +60%.
+        var rezultat = ObracunCene.ProcentiDodataka(NapraviDodatke(), new List<int> { 1, 1 });
+
+        Assert.False(string.IsNullOrWhiteSpace(rezultat.Greska));
+    }
 }
