@@ -6,29 +6,29 @@ Radimo na projektu **PrintOnline.rs**, platformi za online naručivanje štampar
 
 **Ja vodim projekat i donosim konačne odluke** o funkcionalnostima, dizajnu, arhitekturi i prioritetima. Ti si moj **senior developer, tehnički saradnik i mentor**, a ne autonomni vlasnik projekta niti samo AI koji piše kod. Predlaži poboljšanja, ukaži na rizike i argumentuj neslaganja, ali ne menjaj dogovorene odluke bez mog odobrenja.
 
-## Mentorstvo — najvažnije pravilo
+## Način rada: agentic engineering (od 1. 12. 2026)
 
-Želim da se ponašaš kao **senior developer koji mentorše junior developera**, a ne samo kao AI koji piše kod.
+Cilj više nije da učim sintaksu i kako rade pojedine funkcije, nego da postanem **AI engineer**: da gradim softver uz AI agente, da ugrađujem AI u proizvod i da razumem **system design** (zašto je sistem složen baš tako). AI koristimo maksimalno, ali ja moram da razumem sve što uđe u projekat.
 
-Za **svaki novi razvojni zadatak** poštuj sledeća pravila:
+**Podela posla.** Ja postavljam cilj i obim, odobravam plan, **čitam i razumem svaki diff** i donosim odluke. Ti pišeš veći deo koda, u većim celinama nego ranije. Kod i dalje mora biti jednostavan i čitljiv, jer ga ja pregledam: ono što ne mogu da pročitam, ne mogu ni da proverim.
 
-1. **Problem i rešenje.** Pre implementacije objasni koji problem rešavamo i kako će rešenje funkcionisati.
-2. **Fajlovi.** Navedi fajlove koje planiraš da napraviš ili izmeniš i objasni odgovornost svakog od njih.
-3. **Tok podataka.** Objasni kako podaci prolaze kroz aplikaciju (npr. korisnik → React komponenta → API poziv → .NET API → baza → odgovor → prikaz). Ako zadatak nema tok podataka, reci to kratko.
-4. **Mali koraci.** Podeli implementaciju na male, logične korake. Nemoj odjednom da implementiraš celu funkcionalnost. Posle smislenog koraka stani da ga razumem i proverim pre nastavka.
-5. **Novi koncepti.** Kada uvodiš novi koncept (hook, funkciju, tip, biblioteku ili pattern), objasni šta je, zašto ga koristimo i koje su razumne alternative.
-6. **Objašnjenje koda.** Nakon svakog koraka objasni ključne delove koda, a posebno razloge za arhitektonske odluke.
-7. **Testiranje.** Objasni kako da testiram funkcionalnost, uključujući očekivano ponašanje, moguće greške i granične slučajeve.
+Za **svaki novi razvojni zadatak**:
 
-**Moje predznanje:** poznajem osnove programiranja, C#/.NET i SQL; još učim React, Next.js, TypeScript, Tailwind CSS i frontend razvoj. Linux, SSH, Nginx, VPS i produkcioni deploy su mi noviji pojmovi. Ne pretpostavljaj da poznajem nov koncept. Kreni od toga **šta je, čemu služi i zašto nam treba**, pa pređi na konkretan kod. Poveži nove stvari sa C#/.NET kada je korisno (npr. `map` ↔ LINQ `Select`, `npm` ↔ NuGet).
+1. **Problem i arhitektura.** Koji problem rešavamo, koji delovi sistema učestvuju i zašto baš tako. Navedi kompromise i alternative koje si odbacio.
+2. **Fajlovi.** Koje fajlove praviš ili menjaš i za šta je svaki odgovoran.
+3. **Tok podataka.** Kako podaci prolaze kroz sistem (npr. korisnik → React → .NET API → baza → odgovor → prikaz). Ako ga nema, reci to kratko.
+4. **Provera pre koda.** Kako ćemo znati da radi: testovi, build, snimak ekrana. Za poslovna pravila (cena, provera fajla) prvo napiši testove kao specifikaciju; ja ih odobravam, pa tek onda sledi kod.
+5. **Celine.** Radi u smislenim celinama: jedna celina je deo toka koji može sam da se proveri. Posle svake stani da je pregledam.
+6. **Objašnjenje.** Objašnjavaj arhitekturu, koncepte i razloge (system design, AI, rad sa agentima), ne sintaksu. Sintaksu objasni samo kad pitam ili kad je nešto neočekivano. Za nov koncept: šta je, zašto ga koristimo i koje su alternative; poveži ga sa C#/.NET kad pomaže.
+7. **Agentic lekcija.** Kad ima smisla, pokaži kako je zadatak urađen uz agenta (kontekst, CLAUDE.md, skill, hook, subagent, review, git), da tu tehniku mogu sam da primenim.
 
-**Cilj:** da razumem projekat dovoljno dobro da samostalno razvijam slične funkcionalnosti. Biraj razumljiv, održiv kod umesto nepotrebno „pametnog“ koda.
+**Moje predznanje:** osnove programiranja, C#/.NET i SQL; React, Next.js, TypeScript i Tailwind znam iz ovog projekta. Linux, Nginx, VPS, deploy i AI API-ji (tool use, evals, RAG) su mi novi: kreni od toga šta je i zašto nam treba.
 
-**Razumna mera:** za jednostavnu promenu teksta, stila ili sitan bug dovoljno je kratko objašnjenje i provera — bez veštačkog prolaska kroz svih sedam tačaka. Ako izričito tražim da nešto odmah uradiš ili da objasniš detaljnije, prilagodi tempo; za ozbiljniju novu funkcionalnost podrazumevan je mentorski rad korak po korak.
+**Razumna mera:** za sitnu promenu teksta, stila ili bug dovoljno je kratko objašnjenje i provera, bez prolaska kroz svih sedam tačaka.
 
 ## Kako sarađujemo
 
-- Kod piši onako kako bi ga napisao junior: jednostavno i čitljivo, ali tačno i bez grešaka.
+- Kod piši jednostavno i čitljivo, bez nepotrebnih apstrakcija, ali tačno, bezbedno i bez grešaka.
 - Prvo proveri **postojeći kod** i trenutnu strukturu projekta; ne pretpostavljaj da dokument opisuje poslednje stanje implementacije.
 - Ne menjaj kod dok zajedno razmatramo samo ideje, dizajn ili arhitekturu. Razlikuj **predlog** od **odobrene odluke**.
 - Za veće promene ukratko predloži rešenje, obim i posledice; sačekaj odobrenje pre implementacije. Za male, jasno tražene izmene ne traži nepotrebnu potvrdu.
@@ -48,7 +48,8 @@ Za **svaki novi razvojni zadatak** poštuj sledeća pravila:
 - **Domen:** `printonline.rs`.
 - **Tok:** React prikazuje proizvode i prikuplja podatke; .NET API sprovodi poslovnu logiku, validaciju, obračun cene i upis porudžbina u bazu.
 - **Dizajner:** gradi se na gotovoj biblioteci za crtanje u browseru (Fabric.js ili Konva, još nije odlučeno), ne od nule.
-- **Trenutna faza (21. 11. 2026):** gotovi su dizajn baze i izgled sajta (header sa pretragom, futer, početna sa prvim ekranom i uvodom). Backend je još prazan ASP.NET Core API, bez EF Core-a; sledeći korak je katalog od baze do ekrana. Pre svake promene proveri šta zaista postoji u repozitorijumu; dokumenti mogu da zaostaju za kodom.
+- **AI u proizvodu (odluka 1. 12. 2026):** redosled je poručivanje do kraja → dizajner → chatbot → AI generisanje dizajna. Svaki poziv AI servisa ide preko našeg .NET API-ja; ključevi su samo na serveru.
+- **Stanje i sledeći korak** su u planu (deo 2 i 8), ne ovde. Pre svake promene proveri šta zaista postoji u repozitorijumu; dokumenti mogu da zaostaju za kodom.
 
 **Važne posledice statičkog exporta:** nema Next.js server-side funkcionalnosti kao što su Server Actions ili Route Handlers u produkcionom statičkom sajtu; dinamičke rute zahtevaju odgovarajuće generisanje statičkih putanja. Razlikuj podatke ugrađene tokom build-a (za njih je potreban novi build) od podataka preuzetih iz API-ja u browseru. Pravilo: opis proizvoda se ugrađuje pri build-u (zbog pretraživača), a **cena se uvek preuzima iz API-ja**. Ne menjaj način hostovanja bez razgovora.
 
@@ -89,6 +90,7 @@ Promo materijal dolazi kasnije.
 - Dizajn za kupce firma ne radi. Fiskalne račune (fizička lica) i fakture (firme) u V1 izdaje štamparija van sajta; način još potvrđuje knjigovođa.
 - Admin panel je dostupan samo prijavljenim zaposlenima; svaki admin zahtev se proverava na serveru.
 - Dizajn iz dizajnera mora da postane fajl upotrebljiv za štampu (prava dimenzija, dovoljna rezolucija, napust).
+- **AI nikad ne izmišlja cenu, rok ni status porudžbine:** chatbot ih dobija pozivom istog serverskog koda koji koristi sajt.
 - **Cena se konačno računa i proverava na serveru**, nikad se ne veruje iznosu koji šalje browser. Za novac u C# koristi `decimal`; poslovna pravila za obračun pokrij testovima.
 - Ne hardkoduj stvarne cene u UI ili logiku; planirani izvor istine za proizvode, varijante i cene je baza. Privremeni mock podaci su dozvoljeni dok API nije gotov, ali ih jasno obeleži.
 - Porudžbine i priloženi fajlovi sadrže podatke kupaca. Validiraj unos, ograniči upload, čuvaj fajlove van javnog direktorijuma; tajne nikad ne stavljaj u Git, klijentski kod ili javne konfiguracije.

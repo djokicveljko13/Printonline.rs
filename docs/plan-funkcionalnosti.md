@@ -183,8 +183,9 @@ Raspored ključnih ekrana: početna je opisana u [dizajn.md](dizajn.md). **Proiz
 6. Stranica statusa i slanje ispravljenog fajla preko linka.
 7. Kartično plaćanje, prvo u test okruženju banke.
 8. Dizajner.
-9. Sadržajne i pravne stranice i osnove SEO-a.
-10. Puštanje sajta (frontend, API i baza na Hetzner VPS-u iza Nginx-a; odluka od 22. 11. 2026, Dreamweb se za sajt ne koristi).
+9. **Chatbot** (odluka 1. 12. 2026: tek kad se proizvod može poručiti do kraja i kad dizajner radi). Odgovara na pitanja o proizvodima, cenama i rokovima; cenu dobija od istog obračuna na serveru. Da li je uslov za puštanje sajta, još nije odlučeno.
+10. Sadržajne i pravne stranice i osnove SEO-a.
+11. Puštanje sajta (frontend, API i baza na Hetzner VPS-u iza Nginx-a; odluka od 22. 11. 2026, Dreamweb se za sajt ne koristi).
 
 **Uslovi za puštanje:** sve iz V1 radi, uneto je prave cene, pravne stranice su gotove, odlučene su granice DPI i dozvoljeni formati fajlova, a animacije imaju dugme za pauzu (vidi [dizajn.md](dizajn.md), deo 12). Oznaka probne cene je uklonjena (pretraga `PRIKAZI_PROBNU_CENU` u `frontend` ne vraća ništa), a `BUILD_API_URL` u `app/proizvodi/[slug]/page.tsx` pokazuje na produkcioni API. Kartica nije uslov.
 
