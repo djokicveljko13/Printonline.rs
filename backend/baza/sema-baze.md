@@ -157,12 +157,13 @@ Fajl kupca ili dizajn iz dizajnera. U bazi je samo podatak o fajlu, a sam fajl j
 - Novac je `decimal` u C#-u i `numeric` u PostgreSQL-u.
 - Cenu računa server. Iznosu koji pošalje browser se ne veruje.
 
-## Pravila za fajlove
+## Pravila za fajlove (odluka 6. 12. 2026)
 
-- Dozvoljeni formati: PDF, TIFF, AI, PSD, JPG, PNG, EPS.
-- Server proverava sadržaj fajla (prve bajtove), ne samo ekstenziju.
-- Kupčevi fajlovi se ne servira javno. Zaposleni ih preuzimaju preko API-ja, koji prvo proveri prijavu.
-- Backup mora da pokrije i bazu i folder sa fajlovima.
+- Dozvoljeni formati u V1: `JPG`, `PNG`, `TIFF`, `PSD`, `PDF` i `AI` (sa PDF kompatibilnošću). `EPS` i `CDR` se ne primaju. Maksimalna veličina fajla je **200 MB**.
+- Server proverava sadržaj fajla po prvim bajtovima (*magic bytes*), nikad samo ekstenziju.
+- Fajlovi se čuvaju u **privatnom Cloudflare R2** skladištu (u razvoju može i lokalni folder van `wwwroot` preko istog interfejsa). U bazi se čuva samo nasumični ključ objekta (`ObjectKey`), nikad javni link ni ime fajla kupca.
+- Kupčevi fajlovi se ne serviraju javno. Zaposleni u admin panelu dobijaju privremeni potpisani link (*Presigned URL*, 5 minuta) tek pošto API proveri prijavu.
+- Napušteni fajlovi (bez porudžbine) brišu se automatski posle 7 dana R2 *Lifecycle* pravilom.
 
 ## Otvoreno
 
@@ -187,7 +188,7 @@ Pitanja iz [plana funkcionalnosti](../../docs/plan-funkcionalnosti.md) (18. 11. 
 - **Fizičko lice ili firma:** `Porudzbine` treba da zna koji je od dva tipa kupca (firma ima PIB, i za nju se izdaje faktura, a za fizičko lice fiskalni račun). Danas se to vidi samo po tome da li su `NazivFirme` i `PIB` popunjeni.
 - **Dostava ili lično preuzimanje:** polje u `Porudzbine`; cena dostave nije u cenama stavki.
 - **Dizajner:** gde se čuva dizajn za kasniju izmenu i kako postaje PDF za štampu (najveći tehnički rizik, proveravamo ga u probnom prototipu).
-- **Dozvoljeni formati fajlova:** lista u „Pravilima za fajlove“ (sa AI i EPS) se kosi sa predlogom da V1 prima samo JPG, PNG, TIFF, PDF i PSD, jer se AI i EPS ne mogu automatski proveriti. Čeka Veljkovu odluku.
+- **Formati proizvoda po komadu (6. 12. 2026):** nova tabela `FormatiProizvoda` (obrezana širina i visina u mm, prepust u mm, bezbedna zona u mm), jer vizit karte imaju dve dimenzije (`90×50` i `85×55`) u okviru jednog proizvoda, a flajeri po jednu (`A6`, `A5`, `A4`). Dodaje se u Koraku 3.3.
 
 
 ## Rešeno

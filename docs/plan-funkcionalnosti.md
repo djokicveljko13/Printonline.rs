@@ -18,19 +18,18 @@ Odobreno 18. 11. 2026, očišćeno i ažurirano 21. 11. 2026. Pravila rada su u 
 
 **Napomena o obimu:** prva verzija je veća nego u prvobitnom CLAUDE.md (korpa, kartica, status i ispravka fajla preko linka, dizajner), pa je put do puštanja duži. Zato gradimo deo po deo. Ugovor sa bankom tata treba da pokrene odmah, jer traje nedeljama i ne zavisi od nas.
 
-## 2. Gde smo (3. 12. 2026)
+## 2. Gde smo (6. 12. 2026)
 
 **Urađeno:**
 - Šema baze (10 tabela). U bazi su tabele kataloga (`Kategorije`, `Proizvodi`, `CenovniRazredi`, `Dodaci`) sa probnim podacima: 15 proizvoda, izmišljene cene i dodaci. Migracije: `KatalogProizvoda`, `DodatRedosledPrikazaProizvoda`, `DodaciProizvoda`.
 - Backend: EF Core, `GET /api/proizvodi` (aktivni proizvodi po `RedosledPrikaza`, sa cenom „od“) i `GET /api/proizvodi/{slug}` (sa dodacima), CORS samo u razvoju.
 - Obračun cene na serveru (1. 12. 2026): `Pricing/ObracunCene.cs` (po komadu, po m² po meri kupca, dodaci, zaokruživanje) i `GET /api/proizvodi/{slug}/cena?kolicina=` ili `?sirinaCm=&visinaCm=`, uz `&dodatak=`. Pokriveno sa 20 xUnit testova (`backend/PrintOnline.Api.Tests`).
-- Frontend: header sa pretragom, futer, uvod sa znakom P; početna sa nižim prvim ekranom (naslov, tekst o Grafo dizajnu, špil tabaka) i sekcijom „Na čemu štampamo“, gde je svaki proizvod uzorak materijala; `/proizvodi` sa pretragom; stranica proizvoda `/proizvodi/[slug]` (opis ugrađen pri build-u, cena iz API-ja u browseru). Lint i build prolaze.
+- shadcn/ui postavljen (1. 12. 2026, Radix, obučen u naše boje i fontove; vidi `dizajn.md`, deo 5).
+- Redizajn u kodu (6. 12. 2026): tokeni u `globals.css`, dvoredni header sa pretragom i najtraženijim proizvodima, tamni futer sa pravim proizvodima iz API-ja, početna stranica (`HeroCalculator`, `OrderProcessShowcase`, `FoilRevealHeading`, `ProductGrid`), stranica proizvoda sa tabovima (`ProductInfoTabs`) i novim `PriceCalculator`-om (prenos dimenzija iz URL-a, popularne mere i svoja mera, tiraži, dodaci, serverska cena sa debounce-om i zaštitom od zastarelog odgovora).
+- Dogovoren plan za slanje fajla, automatsku proveru, pregled na proizvodu i čuvanje na Cloudflare R2 (6. 12. 2026; vidi deo 5).
+- Korak 3.1A (6. 12. 2026): `Files/ProveraFajla.cs` prepoznaje format po prvim bajtovima (AI sa PDF kompatibilnošću se vodi kao `Pdf`) i proverava veličinu do 200 MB. Pokriveno sa 12 xUnit testova (ukupno ih je 32). Još ga ne poziva nijedan endpoint.
 
-- Kalkulator na stranici proizvoda (1. 12. 2026): `components/PriceCalculator.tsx` (tiraži, mere, dodaci); ukupnu cenu uvek računa server, uživo (400 ms posle poslednjeg kucanja, zaštita od zastarelog odgovora). „Dodaj u korpu“ dolazi sa korpom.
-- shadcn/ui postavljen (1. 12. 2026, Radix, obučen u naše boje i fontove; vidi `dizajn.md`, deo 5); za sada se koristi samo Checkbox (dodaci u kalkulatoru).
-- Redizajn celog sajta na platnu za dizajn (3. 12. 2026); Veljko ga je odobrio kao dizajn po kome radimo (`dizajn.md`, vrh dokumenta).
-
-**Sledeće:** izrada redizajna u kodu, celinu po celinu, uz pregled posle svake. Predlog redosleda: (1) tokeni (boje i uglovi sa table „Dizajn sistem“), (2) zaglavlje i futer, (3) stranica proizvoda, (4) početna.
+**Sledeće:** Korak 3.1B (mere, prepust, odnos stranica, efektivni PPI/DPI i boje, uz xUnit testove); redosled ostalih celina je u delu 5.7.
 
 ## 3. Po čemu se izdvajamo
 
@@ -118,49 +117,80 @@ Oznake: **V1** prva verzija (sajt se pušta tek kad je sve to gotovo), **V2** pr
 
 Pre slanja porudžbina može da pređe u **Otkazano**, uz povraćaj novca ako je plaćena. Za predračun tačan redosled (prvo uplata ili prvo provera fajla) dogovaramo u fazi backenda.
 
-## 5. Automatska provera fajla
+## 5. Automatska provera fajla, pregled i čuvanje (odluke 6. 12. 2026)
 
-Deo onoga što radi profesionalna provera pre štampe radimo i mi, besplatnim alatima na .NET serveru. Za tatu je važno da provera odmah posle slanja hvata većinu problema pre porudžbine, da bude manje prepiske.
+Deo onoga što radi profesionalna provera pre štampe radimo besplatnim komercijalnim bibliotekama na .NET serveru. Cilj je da provera odmah posle slanja uhvati neupotrebljive fajlove i objasni problem običnim jezikom, pre porudžbine.
 
-| Provera | JPG, PNG, TIFF, PSD | PDF | AI, EPS |
-|---|---|---|---|
-| Pravi tip fajla (po prvim bajtovima, ne po ekstenziji) | V1 | V1 | V1 |
-| Dimenzije u pikselima i efektivni DPI na naručenoj veličini | V1 | V2 (slike unutar PDF-a) | ručno |
-| Odnos stranica: da li će slika biti isečena ili ostaviti belu ivicu | V1 | V1 (veličina strane) | ručno |
-| Boje: RGB, CMYK ili crno-belo, i ICC profil | V1 | V2 | ručno |
-| Napust (bleed) | slike ga nemaju | V1 | ručno |
-| Broj strana i ugrađeni fontovi | slike ih nemaju | V1 broj strana, V2 fontovi | ručno |
+### 5.1 Dozvoljeni formati i veličina
+- **Dozvoljeni formati u V1:** `JPG`, `PNG`, `TIFF`, `PSD`, `PDF` i `AI` (samo AI sačuvan sa podrazumevanom opcijom *Create PDF Compatible File*, što proveravamo po `%PDF-` zaglavlju).
+- **Ne primamo:** `EPS` i `CDR` (CorelDRAW); kupcu unapred prikazujemo dozvoljene ekstenzije i pišemo da EPS/CDR izveze u PDF.
+- **Maksimalna veličina fajla:** **200 MB** (pokriva višeslojne PSD i TIFF fajlove velikog formata, a štiti server i skladište).
+- **Pravi tip fajla:** uvek se proverava po prvim bajtovima (*magic bytes*), nikad samo po ekstenziji u imenu fajla.
 
-**Efektivni DPI** = širina slike u pikselima ÷ (širina otiska u cm ÷ 2,54). Primer: slika široka 4.000 px na ciradi širokoj 200 cm daje oko 51 DPI. To je dovoljno za ogradu koja se gleda iz daljine, ali ne i za platno u dnevnoj sobi.
+### 5.2 Mere, prepust i bezbedna zona (iz šablona štamparije)
+- **Vizit karte** su **jedan proizvod** (`vizit-karte`), ali kupac na stranici proizvoda bira jednu od dve dimenzije (ista cena, različita dimenzija za proveru i porudžbinu). U bazi to modelujemo tabelom `FormatiProizvoda`.
 
-**Polazni pragovi** (moje pretpostavke, konačne određuje tata jer poznaje svoje mašine; neka budu niske, da se dobar fajl ne odbije greškom):
+| Proizvod | Obrezani format | Prepust (bleed) | Fajl sa prepustom | Bezbedna zona | Pikseli za 300 PPI (sa prepustom) |
+|---|---|---|---|---|---|
+| Vizit karta 9 × 5 | 90 × 50 mm | 1,5 mm | 93 × 53 mm | 3 mm | 1098 × 626 px |
+| Vizit karta 8,5 × 5,5 | 85 × 55 mm | 1,5 mm | 88 × 58 mm | 3 mm | 1039 × 685 px |
+| Flajer A6 | 105 × 148 mm | 3 mm | 111 × 154 mm | 5 mm | 1311 × 1819 px |
+| Flajer A5 | 148 × 210 mm | 3 mm | 154 × 216 mm | 5 mm | 1819 × 2551 px |
+| Flajer A4 | 210 × 297 mm | 3 mm | 216 × 303 mm | 5 mm | 2551 × 3579 px |
 
-| Proizvod | Cilj | Upozorenje ispod | Blokira ispod |
-|---|---|---|---|
-| Vizitke, flajeri | 300 DPI | 200 | 150 |
-| Posteri A3 i A2 | 200 | 150 | 100 |
-| Platno, foto-tapete, plakati, city light | 150 | 100 | 75 |
-| Folije, perforirana folija, cirada | 100 | 50 | 40 |
-| Bilbord | 50 | 20 | 15 |
+*(Napomena za štampariju: na PDF crtežu šablona za A6 greškom piše 108 mm širine sa prepustom umesto 111 mm = 105 + 3 + 3; treba ispraviti PDF pre postavljanja za preuzimanje.)*
 
-**Pravila:**
-- **Odluka 18. 11. 2026: porudžbina se ne može poslati dok fajl ne prođe automatsku proveru.** Provera ima dva nivoa. **Blokira** samo kad je fajl očigledno neupotrebljiv: pogrešan ili oštećen tip, prevelik fajl ili broj piksela, rezolucija ispod najmanje granice ili dimenzije koje ne odgovaraju formatu. **Upozorava** u svemu ostalom (rezolucija ispod cilja, RGB umesto CMYK), i tada se porudžbina može poslati. Zaposleni i dalje pregleda svaki fajl pre štampe i može da vrati „Treba izmena fajla“.
-- **Formati:** AI i EPS ne mogu automatski da se provere (treba poseban program, a to je i bezbednosni rizik). Predlog je da V1 prima JPG, PNG, TIFF, PDF i PSD (kupac AI i EPS izveze u PDF). **Čeka odluku** (deo 11); ovo menja raniju listu dozvoljenih formata iz šeme baze.
-- **PDF u V1:** proveravamo veličinu strane, napust i broj strana, ali ne i rezoluciju slika unutar PDF-a (V2). PDF sa slikom niske rezolucije zato prolazi, a hvata ga zaposleni.
-- RGB sam po sebi nije greška: kod solventne i UV štampe velikog formata RIP često bolje radi sa RGB-om, a za digitalnu presu se obično traži CMYK PDF. Pravilo za svaki proizvod određuje tata.
-- Kupac vidi rezultat odmah i običnim jezikom („Slika je dovoljno oštra za 200 × 100 cm“ ili „Slika je premala; preporučujemo najmanje 7.900 × 3.950 px“). Zaposleni vidi isti izveštaj u adminu.
-- Browser može odmah da pokaže dimenzije i odnos stranica slike, ali **važeća provera je uvek na serveru**.
+- **Veliki format i proizvodi po m²** (cerade, folije, platno, tapete, posteri, bilbord): za sada bez prepusta (`0 mm`); proverava se da li odnos stranica odgovara naručenoj meri kupca i efektivna rezolucija.
+- **Dvostrana štampa** (vizit karte i dvostrani flajeri): podrazumeva dva fajla (lice i poleđina) ili dvostrani PDF.
 
-**Tehnika (predlog; detalje biramo u implementaciji):**
-- Slike: **Magick.NET** (Apache 2.0) čita dimenzije, DPI, boje i ICC profil i pravi sličice; za većinu provera dovoljno mu je zaglavlje fajla.
-- PDF: biblioteka za čitanje PDF-a u .NET-u (npr. PdfPig) daje veličinu i broj strana u V1. Komercijalni alati (Enfocus PitStop, callas) su skupi i nisu nam potrebni.
-- Bezbednost: biblioteke za obradu slika su česta meta napada („ImageTragick“, 2016). Puštamo samo dozvoljene formate, proveravamo prve bajtove, ograničavamo veličinu fajla i broj piksela, obradi dajemo vremensko ograničenje i redovno ažuriramo biblioteku.
+### 5.3 Pragovi rezolucije (PPI / DPI)
+**Efektivni PPI/DPI** = širina slike u pikselima ÷ (širina otiska u cm ÷ 2,54). Ne veruje se metapodatku upisanom u fajl, nego stvarnom broju piksela na naručenoj veličini (kod PDF/AI fajlova proveravaju se ugrađene rasterske slike; čist vektor uvek prolazi).
+
+| Grupa proizvoda | Naši proizvodi | Zeleno (idealno) | Žuto (upozorenje, može dalje) | Crveno (blokira) |
+|---|---|---|---|---|
+| Sitna štampa i nalepnice | Vizit karte, Flajeri A6/A5/A4, Stikeri na PVC foliji | ≥ 300 PPI | 150 do 299 PPI | < 150 PPI |
+| Posteri, platno i zid | Plakat A3, Poster city light, Slikarsko platno, Fototapeta | ≥ 150 PPI | 100 do 149 PPI | < 100 PPI |
+| Baneri, folije i cerade | Roll up baner, Cerada, PVC folija (sjaj i mat), Perforirana folija | ≥ 100 PPI | 50 do 99 PPI | < 50 PPI |
+| Bilbordi | Bilbord na bluebacku | ≥ 50 PPI | 30 do 49 PPI | < 30 PPI |
+
+### 5.4 Semafor pravila
+- **Crveno (blokira porudžbinu):** nedozvoljen, lažan, oštećen ili lozinkom zaključan fajl; prazan fajl ili veći od 200 MB; prevelik broj piksela (zaštita servera); pogrešan odnos stranica (> ~3% odstupanja od naručenog formata); rezolucija ispod donje granice iz tabele; pogrešan broj strana u PDF-u. Odbijeni fajlovi se odmah brišu i nikad ne idu na cloud skladište.
+- **Žuto (upozorava običnim jezikom, ali kupac može da potvrdi i poruči):** fajl je u obrezanom formatu bez prepusta (npr. 90 × 50 mm umesto 93 × 53 mm); rezolucija u žutoj zoni; `RGB` prostor boja umesto preporučenog `CMYK`-a; neugrađen font ili tekst preblizu ivice u PDF/AI fajlu.
+- **Zeleno:** format sa prepustom, CMYK i rezolucija u ciljnoj zoni.
+- **Bezbedna zona:** kod rasterskih slika mašina ne može da zna šta je logo ili tekst, pa se bezbedna zona prikazuje vizuelno na pregledu (isprekidana linija preko dizajna).
+
+### 5.5 Pregled dizajna na proizvodu pre potvrde
+- Za svaki fajl koji prođe (zeleno ili žuto), .NET server generiše sliku za pregled (`JPG` ~1500 px širine), jer browser ne ume sam da prikaže `PSD`, `TIFF` i `AI`.
+- U V1 prikazujemo **ravan prikaz proizvoda u tačnoj razmeri** (sa zaobljenim uglovima ako je uključen taj dodatak, i okretanjem lice/poleđina kod dvostrane štampe).
+- Dugme **„Prikaži linije reza“** uključuje preko dizajna tri linije iz šablona štamparije: prepust, liniju reza i bezbednu zonu.
+- Kupac štiklira potvrdu pregleda i tek tada klikće „Dodaj u korpu“. Fotografski 3D mockup ostaje za V2.
+
+### 5.6 Biblioteke i čuvanje na Cloudflare R2
+- **Biblioteke (.NET):**
+  - `Magick.NET` (Apache 2.0): čitanje dimenzija, PPI/DPI, CMYK/RGB prostora i pravljenje slike za pregled iz `JPG`, `PNG`, `TIFF` i `PSD` fajlova.
+  - `PdfPig` (Apache 2.0): čitanje `MediaBox`/`TrimBox`/`BleedBox` dimenzija, broja strana, fontova i rezolucije ugrađenih slika iz `PDF` i `AI` fajlova.
+  - `PDFtoImage` / PDFium (MIT/BSD): renderovanje `PDF` i `AI` strane u sliku za pregled.
+  - `AWSSDK.S3` (Apache 2.0): komunikacija sa Cloudflare R2.
+  - **Ghostscript ne koristimo** (zbog AGPL licence za serverski rad i bezbednosnih rizika).
+- **Cloudflare R2 i bezbednost:**
+  - Bucket na R2 je **100% privatan**. U bazi u tabeli `Fajlovi` nikad ne čuvamo javni link, nego samo nasumični ključ objekta (`ObjectKey`, npr. `uploads/2026/12/{guid}.psd` i `previews/{guid}.jpg`) i `Guid` ID fajla.
+  - Zaposleni u svom admin dashboardu (posle provere prijave na serveru) dobijaju **privremeni potpisani link (*Presigned URL*)** koji važi 5 minuta za preuzimanje originala za štampu. Isto važi za sliku pregleda kod kupca.
+  - U R2 se podešava *Lifecycle* pravilo za automatsko brisanje nepovezanih fajlova (napuštene korpe) posle 7 dana.
+  - U C# kodu R2 ide iza interfejsa `ISkladisteFajlova` (lokalni disk van `wwwroot` u razvoju dok R2 ključevi nisu uneti, R2 u produkciji i testiranju clouda).
+
+### 5.7 Redosled izrade Koraka 3 (deo po deo)
+1. **Korak 3.1A:** pravila za pravi tip fajla (*magic bytes*) i veličinu (do 200 MB) + xUnit testovi.
+2. **Korak 3.1B:** pravila za geometriju (format, prepust, odnos stranica), efektivni PPI/DPI i boje (`CMYK`/`RGB`) + xUnit testovi.
+3. **Korak 3.2:** čitanje stvarnih fajlova (`Magick.NET`, `PdfPig`) i pravljenje slike za pregled (`PDFtoImage`).
+4. **Korak 3.3:** šema baze (`FormatiProizvoda`, DPI grupa na `Proizvodi`, dopuna tabele `Fajlovi`) i migracija.
+5. **Korak 3.4:** `ISkladisteFajlova` (lokalno + Cloudflare R2) i endpoint `POST /api/fajlovi`.
+6. **Korak 3.5:** frontend komponenta za slanje fajla, semafor izveštaj, ravan pregled sa linijama reza i izbor dimenzije vizit karte (`90×50` / `85×55`).
 
 ## 6. Tok podataka
 
 - **Katalog:** browser traži listu od API-ja → API čita proizvode iz baze → JSON → React prikazuje kartice i filtrira po reči iz pretrage.
 - **Cena:** izabrane opcije → API računa cenu iz baze (`decimal`) → prikaz.
-- **Fajl:** browser → API proverava tip i veličinu, čuva fajl na disku van javnog foldera, upisuje ga u `Fajlovi` i pokreće automatsku proveru → izveštaj se vraća u browser.
+- **Fajl:** browser šalje fajl na `POST /api/fajlovi` → API u privremenom fajlu proverava prve bajtove, veličinu, format/prepust, PPI i boje → ako je crveno, briše privremeni fajl i vraća grešku; ako je zeleno ili žuto, pravi sliku za pregled, šalje original i pregled u privatni Cloudflare R2 bucket, upisuje ključeve i izveštaj u `Fajlovi` i vraća `Guid` + kratkotrajni link za pregled → kupac pregleda dizajn sa linijama reza i potvrđuje.
 - **Korpa:** postoji samo u browseru (localStorage): ID proizvoda, opcije i ID fajla.
 - **Porudžbina:** korpa i podaci kupca → API validira, ponovo računa svaku stavku i upisuje `Porudzbine` i `StavkePorudzbine`. Za karticu sledi korak plaćanja, a za pouzeće i predračun idu mejlovi i stranica „Hvala“.
 - **Kartica:** API pripremi plaćanje kod banke → browser ide na stranicu banke → banka javlja rezultat direktno API-ju → API proveri potpis poruke i označi porudžbinu kao plaćenu → mejlovi → kupac se vraća na `/placanje/rezultat`.
@@ -234,12 +264,9 @@ Raspored ključnih ekrana: početna je opisana u [dizajn.md](dizajn.md). **Proiz
 ## 11. Otvoreno (jedna lista)
 
 **Čeka Veljka:**
-1. **Katalog, pre backend koraka 1:** da li listu proizvoda sada čitamo u browseru, a opise ugrađujemo pri build-u tek za stranicu pojedinačnog proizvoda (za Google)? Predlog: da. (Veljko je tražio jednostavno objašnjenje, pa je ovo još otvoreno.)
-2. Da li V1 prima samo JPG, PNG, TIFF, PDF i PSD (AI i EPS ne).
-3. Granice DPI iz dela 5 (polazne su moje pretpostavke).
-4. Fontovi u dizajneru i ćirilica.
+1. Fontovi u dizajneru i ćirilica.
 
-**Čeka tatu:** popularne mere za svaki proizvod po m² (npr. 100 × 70 cm za izlog); najveća veličina fajla; dodaci po proizvodu, da li se naplaćuju procentom ili po komadu/dužini (ringle, podramnik) i da li je podramnik uključen u cenu platna; posle koliko dana se porudžbina otkazuje ako kupac ne pošalje ispravljen fajl; rok izrade po proizvodu (pretpostavka: 2 do 3 radna dana za sve); pragovi DPI; Uslovi kupovine i Politika privatnosti (pišu pravnik ili knjigovođa).
+**Čeka tatu:** ispravka PDF šablona za flajer A6 (na crtežu piše 108 mm širine sa prepustom umesto 111 mm); popularne mere za svaki proizvod po m² (npr. 100 × 70 cm za izlog); dodaci po proizvodu, da li se naplaćuju procentom ili po komadu/dužini (ringle, podramnik) i da li je podramnik uključen u cenu platna; posle koliko dana se porudžbina otkazuje ako kupac ne pošalje ispravljen fajl; rok izrade po proizvodu (pretpostavka: 2 do 3 radna dana za sve); Uslovi kupovine i Politika privatnosti (pišu pravnik ili knjigovođa).
 
 **Čeka knjigovođu:** pet pitanja iz dela 10.
 

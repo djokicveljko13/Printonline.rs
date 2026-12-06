@@ -1,0 +1,132 @@
+using System.Text;
+using PrintOnline.Api.Files;
+
+namespace PrintOnline.Api.Tests;
+
+public class ProveraFajlaTests
+{
+    [Fact]
+    public void PrepoznajFormat_JpgPotpis_VracaJpg()
+    {
+        var pocetakFajla = new byte[] { 0xFF, 0xD8, 0xFF, 0xE0 };
+
+        var format = ProveraFajla.PrepoznajFormat(pocetakFajla);
+
+        Assert.Equal(DozvoljeniFormat.Jpg, format);
+    }
+
+    [Fact]
+    public void PrepoznajFormat_PngPotpis_VracaPng()
+    {
+        var pocetakFajla = new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A };
+
+        var format = ProveraFajla.PrepoznajFormat(pocetakFajla);
+
+        Assert.Equal(DozvoljeniFormat.Png, format);
+    }
+
+    // TIFF ima dva ispravna početka: "II" i "MM" (dva načina na koja se zapisuju brojevi).
+    [Fact]
+    public void PrepoznajFormat_TiffPotpisII_VracaTiff()
+    {
+        var pocetakFajla = new byte[] { 0x49, 0x49, 0x2A, 0x00 };
+
+        var format = ProveraFajla.PrepoznajFormat(pocetakFajla);
+
+        Assert.Equal(DozvoljeniFormat.Tiff, format);
+    }
+
+    [Fact]
+    public void PrepoznajFormat_TiffPotpisMM_VracaTiff()
+    {
+        var pocetakFajla = new byte[] { 0x4D, 0x4D, 0x00, 0x2A };
+
+        var format = ProveraFajla.PrepoznajFormat(pocetakFajla);
+
+        Assert.Equal(DozvoljeniFormat.Tiff, format);
+    }
+
+    [Fact]
+    public void PrepoznajFormat_PsdPotpis_VracaPsd()
+    {
+        var pocetakFajla = Encoding.ASCII.GetBytes("8BPS");
+
+        var format = ProveraFajla.PrepoznajFormat(pocetakFajla);
+
+        Assert.Equal(DozvoljeniFormat.Psd, format);
+    }
+
+    // Isti početak ima i AI sačuvan sa "Create PDF Compatible File".
+    [Fact]
+    public void PrepoznajFormat_PdfPotpis_VracaPdf()
+    {
+        var pocetakFajla = Encoding.ASCII.GetBytes("%PDF-1.7");
+
+        var format = ProveraFajla.PrepoznajFormat(pocetakFajla);
+
+        Assert.Equal(DozvoljeniFormat.Pdf, format);
+    }
+
+    // Program (.exe) počinje sa "MZ". Ime fajla ne gledamo, pa ne pomaže ni ako se zove slika.jpg.
+    [Fact]
+    public void PrepoznajFormat_ExeFajl_VracaNull()
+    {
+        var pocetakFajla = Encoding.ASCII.GetBytes("MZ......");
+
+        var format = ProveraFajla.PrepoznajFormat(pocetakFajla);
+
+        Assert.Null(format);
+    }
+
+    // Ovako počinju EPS i stari AI bez PDF dela, a njih ne primamo.
+    [Fact]
+    public void PrepoznajFormat_EpsFajl_VracaNull()
+    {
+        var pocetakFajla = Encoding.ASCII.GetBytes("%!PS-Adobe-3.0");
+
+        var format = ProveraFajla.PrepoznajFormat(pocetakFajla);
+
+        Assert.Null(format);
+    }
+
+    // Fajl kraći od potpisa ne sme da obori program.
+    [Fact]
+    public void PrepoznajFormat_PrekratakFajl_VracaNull()
+    {
+        var pocetakFajla = new byte[] { 0xFF, 0xD8 };
+
+        var format = ProveraFajla.PrepoznajFormat(pocetakFajla);
+
+        Assert.Null(format);
+    }
+
+    // ProveriVelicinu vraća null ako je veličina u redu, a inače poruku za kupca.
+    [Fact]
+    public void ProveriVelicinu_PrazanFajl_VracaGresku()
+    {
+        var greska = ProveraFajla.ProveriVelicinu(0);
+
+        Assert.False(string.IsNullOrWhiteSpace(greska));
+    }
+
+    [Fact]
+    public void ProveriVelicinu_Tacno200MB_NemaGreske()
+    {
+        // 1 MB = 1024 x 1024 bajtova.
+        long velicina = 200 * 1024 * 1024;
+
+        var greska = ProveraFajla.ProveriVelicinu(velicina);
+
+        Assert.Null(greska);
+    }
+
+    [Fact]
+    public void ProveriVelicinu_JedanBajtPreko200MB_VracaGresku()
+    {
+        long velicina = 200 * 1024 * 1024 + 1;
+
+        var greska = ProveraFajla.ProveriVelicinu(velicina);
+
+        Assert.False(string.IsNullOrWhiteSpace(greska));
+    }
+}
