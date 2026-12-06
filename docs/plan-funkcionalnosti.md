@@ -18,7 +18,7 @@ Odobreno 18. 11. 2026, očišćeno i ažurirano 21. 11. 2026. Pravila rada su u 
 
 **Napomena o obimu:** prva verzija je veća nego u prvobitnom CLAUDE.md (korpa, kartica, status i ispravka fajla preko linka, dizajner), pa je put do puštanja duži. Zato gradimo deo po deo. Ugovor sa bankom tata treba da pokrene odmah, jer traje nedeljama i ne zavisi od nas.
 
-## 2. Gde smo (1. 12. 2026)
+## 2. Gde smo (3. 12. 2026)
 
 **Urađeno:**
 - Šema baze (10 tabela). U bazi su tabele kataloga (`Kategorije`, `Proizvodi`, `CenovniRazredi`, `Dodaci`) sa probnim podacima: 15 proizvoda, izmišljene cene i dodaci. Migracije: `KatalogProizvoda`, `DodatRedosledPrikazaProizvoda`, `DodaciProizvoda`.
@@ -28,8 +28,9 @@ Odobreno 18. 11. 2026, očišćeno i ažurirano 21. 11. 2026. Pravila rada su u 
 
 - Kalkulator na stranici proizvoda (1. 12. 2026): `components/PriceCalculator.tsx` (tiraži, mere, dodaci); ukupnu cenu uvek računa server, uživo (400 ms posle poslednjeg kucanja, zaštita od zastarelog odgovora). „Dodaj u korpu“ dolazi sa korpom.
 - shadcn/ui postavljen (1. 12. 2026, Radix, obučen u naše boje i fontove; vidi `dizajn.md`, deo 5); za sada se koristi samo Checkbox (dodaci u kalkulatoru).
+- Redizajn celog sajta na platnu za dizajn (3. 12. 2026); Veljko ga je odobrio kao dizajn po kome radimo (`dizajn.md`, vrh dokumenta).
 
-**Sledeće:** redizajn. Početnu (prvi ekran i podloga) Veljko crta u Figmi; tri varijante od 1. 12. su odbijene (`dizajn.md`, deo 10). Stranica proizvoda: dve kolone (levo uzorak i „O proizvodu“, desno konfigurator koji ostaje vidljiv), putanja „Proizvodi / …“, cena po komadu uz tiraž, ostale shadcn komponente, mesto za „Dodaj u korpu“; proveriti izgled na telefonu.
+**Sledeće:** izrada redizajna u kodu, celinu po celinu, uz pregled posle svake. Predlog redosleda: (1) tokeni (boje i uglovi sa table „Dizajn sistem“), (2) zaglavlje i futer, (3) stranica proizvoda, (4) početna.
 
 ## 3. Po čemu se izdvajamo
 
@@ -176,11 +177,11 @@ Raspored ključnih ekrana: početna je opisana u [dizajn.md](dizajn.md). **Proiz
 
 ## 8. Redosled rada
 
-**Faza 1: dizajn.** Fontovi, boje i izgled početne su gotovi (vidi [dizajn.md](dizajn.md)). Ostaje: prikupljanje (tata pokreće ugovor sa Intesom, snima fotografije proizvoda, knjigovođa odgovara na pitanja iz dela 10) i **probni prototip dizajnera** (Fabric.js ili Konva; da li možemo da dobijemo PDF tačne veličine sa napustom). Prototip radimo rano, jer je dizajner uslov za puštanje sajta i najveći tehnički rizik.
+**Faza 1: dizajn.** Fontovi, boje i izgled celog sajta su gotovi: redizajn na platnu je odobren 3. 12. 2026 (vidi [dizajn.md](dizajn.md)). Ostaje: prikupljanje (tata pokreće ugovor sa Intesom, snima fotografije proizvoda, knjigovođa odgovara na pitanja iz dela 10) i **probni prototip dizajnera** (Fabric.js ili Konva; da li možemo da dobijemo PDF tačne veličine sa napustom). Prototip radimo rano, jer je dizajner uslov za puštanje sajta i najveći tehnički rizik.
 
 **Faza 2: prva verzija, deo po deo.** Svaki deo prolazi ceo tok (baza → API → ekran):
 1. **Katalog sa test podacima (urađeno 24. 11. 2026):** EF Core i prva migracija, probni proizvodi, `GET /api/proizvodi`, CORS samo u razvoju, stranica `/proizvodi` sa pretragom, sekcija na početnoj sa uzorcima materijala, ručni redosled proizvoda, futer sa pravim proizvodima, stranica proizvoda.
-2. **Obračun cene:** API sa testovima (urađeno 1. 12. 2026) → kalkulator (sledeće).
+2. **Obračun cene (urađeno 1. 12. 2026):** API sa testovima i kalkulator na stranici proizvoda.
 3. Slanje fajla i osnovna provera.
 4. Korpa i porudžbina sa pouzećem i predračunom, i mejlovi.
 5. Admin: prijava, lista, detalj, status sa automatskim mejlovima.

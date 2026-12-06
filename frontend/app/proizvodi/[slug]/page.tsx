@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import MaterialSample from "@/components/MaterialSample";
 import PriceCalculator from "@/components/PriceCalculator";
+import ProductInfoTabs from "@/components/ProductInfoTabs";
 
 // Build radi na računaru, ne u browseru, pa mu treba puna adresa API-ja.
 // PRIVREMENO: lokalni API. Pri puštanju sajta ovde ide produkciona adresa.
@@ -12,6 +15,7 @@ type ProizvodDetalji = {
   naziv: string;
   kratakOpis: string;
   opis: string;
+  nacinObracuna: "PoKomadu" | "PoKvadratu";
 };
 
 // Učitava jedan proizvod iz API-ja. Koriste je i generateMetadata i stranica.
@@ -65,16 +69,54 @@ export default async function ProizvodPage({ params }: ProizvodPageProps) {
   const proizvod = await loadProduct(slug);
 
   return (
-    <section className="mx-auto w-full max-w-6xl px-4 py-12">
-      <h1 className="font-heading text-[32px] leading-[36px] font-bold md:text-[40px] md:leading-[44px]">
-        {proizvod.naziv}
-      </h1>
-      <p className="mt-2 text-ink-muted">{proizvod.kratakOpis}</p>
-      {/* Cena se ne ugrađuje pri build-u: PriceCalculator je računa na serveru u browseru. */}
-      <div className="mt-8">
-        <PriceCalculator slug={proizvod.slug} />
+    <div className="bg-paper text-ink">
+      <div className="mx-auto w-full max-w-7xl px-4 pt-6 pb-28 sm:px-8 lg:pb-20">
+        {/* Putanja (breadcrumb) */}
+        <nav className="mb-6 flex flex-wrap items-center gap-2 text-sm text-ink-muted">
+          <Link href="/" className="hover:text-brand">
+            Početna
+          </Link>
+          <span>/</span>
+          <Link href="/proizvodi" className="hover:text-brand">
+            Svi proizvodi
+          </Link>
+          <span>/</span>
+          <span className="font-medium text-ink">{proizvod.naziv}</span>
+        </nav>
+
+        {/* Dve kolone: levo prikaz materijala i informacije, desno konfigurator koji prati skrol */}
+        <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12">
+          {/* Leva kolona */}
+          <div className="lg:col-span-7">
+            <div className="overflow-hidden rounded-2xl border border-line bg-tray">
+              <MaterialSample slug={proizvod.slug} />
+            </div>
+
+            {/* Na desktopu informacije stoje ispod slike */}
+            <div className="hidden lg:block">
+              <ProductInfoTabs opis={proizvod.opis} nacinObracuna={proizvod.nacinObracuna} />
+            </div>
+          </div>
+
+          {/* Desna kolona: naslov + kalkulator (sticky na desktopu) */}
+          <div className="lg:sticky lg:top-6 lg:col-span-5">
+            <h1 className="font-heading text-[32px] leading-[36px] font-bold text-ink md:text-[40px] md:leading-[44px]">
+              {proizvod.naziv}
+            </h1>
+            <p className="mt-2 text-base leading-6 text-ink-muted">{proizvod.kratakOpis}</p>
+
+            {/* Cena se ne ugrađuje pri build-u: PriceCalculator je uvek računa na .NET serveru. */}
+            <div className="mt-6">
+              <PriceCalculator slug={proizvod.slug} />
+            </div>
+          </div>
+
+          {/* Na telefonu informacije idu ispod konfiguratora */}
+          <div className="lg:hidden">
+            <ProductInfoTabs opis={proizvod.opis} nacinObracuna={proizvod.nacinObracuna} />
+          </div>
+        </div>
       </div>
-      <p className="mt-8 max-w-prose">{proizvod.opis}</p>
-    </section>
+    </div>
   );
 }

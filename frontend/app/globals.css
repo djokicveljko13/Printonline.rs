@@ -7,17 +7,34 @@
    na računaru tamna tema; ovako važe samo uz klasu .dark, koju sajt nikad ne koristi. */
 @custom-variant dark (&:is(.dark *));
 
-/* Boje PrintOnline-a (plan, deo 6.4). Tailwind od svake pravi klase:
+/* Boje PrintOnline-a (redizajn 3. 12. 2026). Tailwind od svake pravi klase:
    --color-ink postaje text-ink, bg-ink, border-ink... */
 @theme {
+  /* Svetle površine i okviri */
   --color-paper: #ffffff;
   --color-surface: #f4f4f2;
+  --color-tray: #ecece8;
   --color-line: #deded9;
+  --color-field-border: #8c8c85;
+
+  /* Tekst na svetloj podlozi */
   --color-ink: #121212;
+  --color-ink-soft: #3a3a36;
   --color-ink-muted: #5a5a55;
+
+  /* Boja brenda */
   --color-brand: #0b7a3e;
-  /* Svetlija zelena, samo za tekst na tamnoj podlozi (prvi ekran). */
+  --color-brand-hover: #075c2e;
+  /* Svetlija zelena za tekst i bedž na tamnoj podlozi. */
   --color-brand-light: #45c97c;
+  /* Blaga zelena podloga izabrane opcije (npr. mera, izbor fajla). */
+  --color-brand-soft: #eef7f1;
+
+  /* Tamna površina (header, hero, tamni blok, futer) */
+  --color-dark: #151515;
+  --color-dark-line: #33332f;
+  --color-on-dark-muted: #c9c9c3;
+  --color-on-dark-subtle: #b5b5ae;
 
   /* Samo za tanku CMYK traku u futeru; crna je --color-ink. */
   --color-print-cyan: #00aeef;
@@ -51,13 +68,14 @@
   --color-card: var(--card);
   --color-foreground: var(--foreground);
   --color-background: var(--background);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
+  /* Uglovi sa redizajna (4, 8 i 12 px):
+     rounded-sm = 4 px (sitne oznake, checkbox),
+     rounded-md / rounded-lg = 8 px (dugmad, polja, pretraga; shadcn Button koristi rounded-lg),
+     rounded-xl = 12 px (kartice, hero blok, kalkulator). */
+  --radius-sm: 0.25rem;
+  --radius-md: var(--radius);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  --radius-xl: 0.75rem;
 }
 
 body {
@@ -76,7 +94,7 @@ body {
    SVG filtera, koji se ponavlja kao pločica. Tekst na njoj je beo. */
 .ink-surface,
 .hero-screen {
-  background-color: #151515;
+  background-color: var(--color-dark);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='z'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .3 -.11'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23z)'/%3E%3C/svg%3E");
   color: #fff;
 }
@@ -84,74 +102,6 @@ body {
 .ink-surface :focus-visible,
 .hero-screen :focus-visible {
   outline-color: var(--color-brand-light);
-}
-
-/* ---------------------------------------------------------------
-   Uvod pri otvaranju sajta (SiteIntro.tsx), ukupno 1 s:
-   0–0,25 s nožica P, 0,15–0,5 s krug se iscrta, 0,48–0,68 s
-   tačka, do 0,7 s znak stoji, 0,7–1 s sve izbledi.
-   --------------------------------------------------------------- */
-.site-intro {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  display: grid;
-  place-items: center;
-  /* Klikovi prolaze kroz uvod, da nikad ne blokira stranicu. */
-  pointer-events: none;
-  animation: intro-hide 1s ease-in both;
-}
-/* Na kraju je uvod sakriven (visibility: hidden) i tako ostaje. */
-@keyframes intro-hide {
-  0%, 70% { opacity: 1; visibility: visible; }
-  100% { opacity: 0; visibility: hidden; }
-}
-
-/* Dok uvod bledi, znak se malo uveća. */
-.intro-mark {
-  width: 72px;
-  animation: intro-mark-grow 1s ease-in both;
-}
-@keyframes intro-mark-grow {
-  0%, 70% { transform: scale(1); }
-  100% { transform: scale(1.12); }
-}
-
-/* Nožica raste odozgo nadole. */
-.intro-stem {
-  transform-box: fill-box;
-  transform-origin: top;
-  animation: intro-stem 0.25s ease-out both;
-}
-@keyframes intro-stem {
-  from { transform: scaleY(0); }
-}
-
-/* Krug se iscrtava od nožice, preko vrha, u krug (pathLength je 100). */
-.intro-ring-draw {
-  stroke-dasharray: 100;
-  animation: intro-ring 0.35s 0.15s ease-in-out both;
-}
-@keyframes intro-ring {
-  from { stroke-dashoffset: 100; }
-  to { stroke-dashoffset: 0; }
-}
-
-/* Tačka se pojavi iz ničega, sa malim odskokom. */
-.intro-dot {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: intro-dot 0.2s 0.48s cubic-bezier(0.3, 1.6, 0.5, 1) both;
-}
-@keyframes intro-dot {
-  from { transform: scale(0); }
-}
-
-/* Bez animacija na uređaju: nema ni uvoda. */
-@media (prefers-reduced-motion: reduce) {
-  .site-intro {
-    display: none;
-  }
 }
 
 /* ---------------------------------------------------------------
@@ -245,8 +195,7 @@ body {
 }
 
 /* Tekst o Grafo dizajnu (HeroAbout.tsx). Svaka reč je u masci
-   (reveal-mask) i izlazi iza nje odozdo (reveal-word). Vreme se računa od
-   otvaranja stranice, kao i uvod (1 s), pa tekst kreće posle uvoda.
+   (reveal-mask) i izlazi iza nje odozdo (reveal-word).
    Reči istog reda kreću zajedno: --row (broj reda) i --rows (broj redova)
    postavlja komponenta. Dok ih ne postavi, sve je kao jedan red. */
 .reveal-mask {
@@ -286,11 +235,11 @@ body {
 @media (prefers-reduced-motion: no-preference) {
   .reveal-word {
     animation: reveal-up 0.8s cubic-bezier(0.2, 0.65, 0.3, 1) both;
-    animation-delay: calc(1s + 250ms + var(--row, 0) * 140ms);
+    animation-delay: calc(150ms + var(--row, 0) * 140ms);
   }
   .about-marker::after {
     animation: marker-draw 0.7s cubic-bezier(0.6, 0, 0.3, 1) both;
-    animation-delay: calc(1s + 800ms + var(--rows, 1) * 140ms);
+    animation-delay: calc(650ms + var(--rows, 1) * 140ms);
   }
 }
 @keyframes reveal-up {
@@ -448,10 +397,10 @@ body {
   --destructive: #b42318;
   --border: var(--color-line);
   /* Okvir polja i kvačica mora da ima kontrast bar 3:1 prema beloj (line ima oko 1,3:1). */
-  --input: #8a8a84;
+  --input: var(--color-field-border);
   --ring: var(--color-brand);
-  /* Mali uglovi (2 do 4 px): rounded-lg je 4 px, rounded-sm oko 2 px. */
-  --radius: 0.25rem;
+  /* Podrazumevani ugao za dugmad i polja sa redizajna: 8 px. */
+  --radius: 0.5rem;
 }
 
 /* Osnovna pravila koja je dodao shadcn: podrazumevana boja okvira i obrisa fokusa. */

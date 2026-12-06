@@ -2,6 +2,8 @@
 
 Pravac je **„Štamparska preciznost“**: jasnoća kao kod Shopify-a, vizuelni jezik iz štampe. Od 21. 11. 2026 važi i pravilo „pravi materijal“ (deo 1). Ovaj dokument opisuje samo važeće odluke; ono što je odbačeno je u delu 10. Šta se radi, a šta ne, vidi [plan-funkcionalnosti.md](plan-funkcionalnosti.md).
 
+**Odobreni dizajn je na platnu (odluka 3. 12. 2026).** Veljko je potvrdio ceo dizajn na platnu za dizajn: https://claude.ai/artifact/Kry26wy1aTU5Wvk2Xf8BkC (privatno, vidi ga Veljko). To su početna, stranica proizvoda, prikaz na telefonu, dizajn sistem, zaglavlje i futer. Po tom dizajnu pravimo sajt, deo po deo; Figma ne treba. Kad se platno i ovaj dokument razlikuju (na primer uglovi od 4, 8 i 12 px i nove boje sa table „Dizajn sistem“), za izgled važi platno. Taj deo dokumenta prepravljamo kad ga napravimo u kodu. Ono što platno ne prikazuje važi kao do sada: zrno tamne površine, uvod sa znakom P, crteži uzoraka materijala (na platnu su pojednostavljeni, deo 7), pravila pristupačnosti i podaci o prodavcu u futeru, koje traži zakon.
+
 ## 1. Principi
 
 - **Papir i mastilo:** ostatak sajta je na beloj podlozi, sa skoro crnim slovima i jednom bojom brenda, PrintOnline zelenom. Header i prvi ekran početne su tamna površina kao puna crna štampa, sa zrnom papira. CMYK služi samo kao potpis, u obliku tanke trake iznad futera.
@@ -56,33 +58,49 @@ Tokeni su u [globals.css](../frontend/app/globals.css) (`@theme`); Tailwind od s
 ## 5. Komponente i ponašanje
 
 - **Header:** tamna traka sa zrnom. Logo, polje za pretragu sa dugmetom „Traži“ (belo polje, zeleno dugme), linkovi „Proizvodi“ i „Kako poručiti“ i korpa (broj stavki dolazi sa korpom). Na telefonu je pretraga u drugom redu, a linkovi su u meniju („Meni“/„Zatvori“). Bez telefona i bez kategorija.
+  - **Red sa proizvodima (odluka 3. 12. 2026):** ispod tamne trake su redom „Svi proizvodi“, PVC folije, Cerada, Slikarsko platno, Fototapete, pa ostali proizvodi koje imamo (perforirana folija, stikeri, city light, bilbord, roll up, plakati, vizit karte, flajeri). To su prečice do proizvoda, a ne kategorije. Navigacija po nameni je odbačena (deo 10). Predlog, još neodlučen: na telefonu su ovi linkovi u meniju.
 - **Pretraga:** obična forma, Enter ili „Traži“ otvara `/proizvodi?pretraga=…`.
-- **Futer:** CMYK traka, kolone Proizvodi, Pomoć, Kupovina i Grafo dizajn, podaci o prodavcu i napomena o plaćanju. Kolona „Proizvodi“ se zadržava (odluka Veljka). Od 22. 11. 2026 njeni linkovi vode na pretragu u katalogu (`/proizvodi?pretraga=folija`...); kad stignu stranice proizvoda, razmotriti prave proizvode.
+- **Futer:** CMYK traka, kolone Proizvodi, Pomoć, Kupovina i Grafo dizajn, podaci o prodavcu i napomena o plaćanju. **Kolona „Proizvodi“ (odluka 3. 12. 2026)** ima isti spisak kao red sa proizvodima u headeru, u dve kolone: prvo „Svi proizvodi“, pa proizvodi, a na kraju „Dizajner“.
 - **Dugmad:** jedno glavno (puno zeleno), jedno sporedno (samo okvir) i link. Ista radnja svuda izgleda isto.
 - **Kartica proizvoda:** slika uvek iste razmere (na početnoj uzorak materijala, u katalogu fotografija 4:3), naziv, jedna rečenica o tome za šta služi, cena „od“ sa jedinicom i jedno dugme.
-- **Stranica proizvoda:** levo fotografije, desno konfigurator koji ostaje vidljiv pri skrolovanju. Na telefonu su cena i „Dodaj u korpu“ u traci na dnu ekrana.
+- **Stranica proizvoda:** levo fotografije, desno konfigurator koji ostaje vidljiv pri skrolovanju. Na telefonu su cena i „Dodaj u korpu“ u traci na dnu ekrana. Na platnu je i kartica „Recenzije“; recenzije su po planu za V2 (plan, deo 8, faza 3), pa ih u V1 nema dok Veljko ne odluči drugačije. Odakle dolaze specifikacija i popularne mere (baza) odlučujemo kad pravimo ovu stranicu.
 - **Forme:** naziv polja iznad polja, velike površine za dodir, a kad kupac pogreši, ništa se ne briše.
 - **Pristupačnost bez ARIA atributa** (Veljko ih ne želi dok uči): pravi HTML elementi (`button`, `label`, `nav`, `fieldset`), kontrast najmanje 4,5:1, vidljiv fokus (na tamnoj površini svetlozelen) i rad tastaturom. Status se nikad ne prikazuje samo bojom, uvek i tekstom. **Izuzetak (1. 12. 2026):** u komponentama koje kopira shadcn/ui (`components/ui/`) ARIA ostaje, jer ih Radix koristi za ponašanje; u našim komponentama je i dalje ne pišemo.
 - **shadcn/ui (odluka 1. 12. 2026):** koristimo ga zbog ponašanja (dijalozi, fioka za korpu, polja, izbor), uvek obučenog u naše boje i fontove iz ovog dokumenta, nikad u podrazumevanom shadcn izgledu.
-- **Pokret:** skoro ga nema, i nema animacija koje se pojavljuju pri skrolovanju. Izuzeci, svi samo CSS-om i svi se gase kad su na uređaju isključene animacije:
+- **Pokret:** skoro ga nema. Izuzeci se svi gase kad su na uređaju isključene animacije, a prva četiri su samo CSS:
   - animacija porudžbine kao špil tabaka (deo 6);
   - tekst ispod naslova koji se jednom, pri učitavanju, otkrije red po red, i potez markera ispod „Grafo dizajn“ (deo 6);
   - svetlo koje sporo prelazi preko tamne podloge;
-  - hover na karticama i uzorcima materijala (kartica se malo podigne i dobije senku) i uvod sa znakom P.
+  - hover na karticama i uzorcima materijala (kartica se malo podigne i dobije senku) i uvod sa znakom P;
+  - folija koja se odlepi sa naslova kataloga (odluka 3. 12. 2026, deo 6), jedina animacija vezana za skrol. Način izrade u kodu biramo kad dođemo do početne.
+  Animacije samo ostavljaju utisak: brze su i nikad ne usporavaju kupovinu (Veljko, 3. 12. 2026).
   Zamućenje pri skrolu i „lepljenje“ (scroll snap) su ukinuti 22. 11. 2026: prejaki za prodavnicu, gde kupac treba odmah da vidi proizvode i skroluje slobodno.
   Bez zaključanog skrola.
 
 ## 6. Početna: raspored
 
+Početna na platnu (tabla „Početna“, odobrena 3. 12. 2026) ide ovim redom: header, prvi ekran sa kalkulatorom „Koliko košta?“, „Kako do otiska?“, folija i „Na čemu štampamo“, „Ko stoji iza“, „Imate gotov fajl?“ i „Nemate dizajn?“, pa futer. Ispod su delovi koje je Veljko potvrdio i rečima.
+
 1. **Header** (deo 5).
-2. **Prvi ekran** na tamnoj površini, visok koliko mu treba sadržaj, pa se ispod njega već vide uzorci materijala (odluka 23. 11. 2026; link „Proizvodi ↓“ se uklanja): levo naslov „Štampa po meri je moguća i na klik.“ (krupno, „klik“ i tačka su `brand-light`; tačka ostaje), desno **animacija porudžbine**.
+2. **Prvi ekran (po platnu, odluka 3. 12. 2026):** levo ostaju naslov i Veljkov tekst, ispod njih su dugmad „Pogledaj sve proizvode“ i „Kako poručiti“, a desno je umesto špila kalkulator „Koliko košta?“ (proizvod, širina i visina; cenu računa server). Opis ispod je sadašnji kod i prepravljamo ga kad pravimo početnu. Špila na platnu nema; šta biva sa njim odlučujemo tada (predlog: animacija ide na stranicu „Kako poručiti“, jer pokazuje baš to).
+   Sadašnji prvi ekran je na tamnoj površini, visok koliko mu treba sadržaj, pa se ispod njega već vide uzorci materijala (odluka 23. 11. 2026; link „Proizvodi ↓“ se uklanja): levo naslov „Štampa po meri je moguća i na klik.“ (krupno, „klik“ i tačka su `brand-light`; tačka ostaje), desno **animacija porudžbine**.
    - Ispod naslova, manjim slovima (18/28), Veljkov tekst: „PrintOnline donosi iskustvo štamparije Grafo dizajn, koja od 2008. godine pruža usluge štampe različitih formata, sada dostupne i online.“ Tekst se pri učitavanju otkriva red po red (reči izlaze iza nevidljive maske, odozdo), a zatim zelen potez markera podvuče „Grafo dizajn“. Bez animacija na uređaju tekst i potez odmah stoje. Na sajtu animacija kreće posle uvoda sa znakom P.
    - Animacija je špil od 4 tabaka, po jedan za svaku scenu: (1) dimenzije se kucaju i odmah se vidi cena, (2) fajl se otprema i prolazi proveru, (3) „Dodaj u korpu“, (4) unos podataka i „Poruči“. Primer: PVC folija 150 × 100 cm, slika izloga cvećare, probna cena 1.950 RSD.
    - Scena traje 3,2 s. Kad se završi, gornji tabak samo izbledi uz mali pomak, sledeći dođe napred, a onaj što je otišao vraća se nevidljiv na dno. Namerno je jedva primetno: Veljko je dva puta tražio da prelazi budu manje upadljivi. Nema trake sa vremenom; rečenica scene stoji na samom tabaku.
    - Scene su slika postupka, a ne prava forma, zato u njima nema `<input>` ni `<button>`. Svi podaci su izmišljen primer, označen „probna cena“.
-3. **„Na čemu štampamo“:** svi proizvodi zajedno, bez kategorija, svaki kao uzorak materijala (deo 7), na podlozi od papira, bez uvodnog pasusa ispod naslova. Podaci dolaze iz API-ja. Redosled se bira ručno: nova kolona `RedosledPrikaza` u tabeli `Proizvodi` (odluka 23. 11. 2026), prvo folije, a flajeri na kraju u nizu A6, A5, A4.
-4. **Ko stoji iza** (jedna sekcija) i **Česta pitanja**: još nisu napravljeni.
-5. **Futer.**
+3. **„Kako do otiska?“ (odluka 3. 12. 2026):** bela sekcija ispod prvog ekrana, poravnata sa ostatkom sadržaja i složena kao prelom štampanog kataloga: uvod u levoj trećini, tri reda u desne dve trećine. Tekst je Veljkov i koristi se tačno ovako:
+   - levo: naslov „Kako do otiska?“ (H2, najveći element sekcije), tekst „Izaberite šta štampate, unesite mere ili tiraž i pošaljite fajl. Ako još nemate dizajn, možete ga napraviti na sajtu.“ i zeleni link „Kako poručiti →“;
+   - desno: tri reda, svaki sa podebljanim nazivom i objašnjenjem pored njega: „Cena odmah“ (Čim unesete mere ili izaberete tiraž, vidite koliko štampa košta.), „Dve provere fajla“ (Prva provera je automatska. Pre štampe vaš fajl pregleda i neko iz naše štamparije.) i „Izrada za 2–3 radna dana“ (Kada završimo štampu, porudžbinu šaljemo kurirskom službom.);
+   - redove dele tanke linije `line`; nema sive podloge, kartica ni ikonica;
+   - na telefonu prvo uvod, pa redovi, a objašnjenje stoji odmah ispod naziva.
+4. **Folija iznad kataloga (odluka 3. 12. 2026):** široka traka u boji `brand`, kao komad samolepljive folije prazne površine (pravilo „pravi materijal“, deo 1). Gornji desni ćošak je već malo odignut: vidi se svetlija poleđina i uska senka ispod pregiba. Traka pokriva pravi naslov „Na čemu štampamo“, koji je u stranici od početka i postoji samo jednom.
+   - Dok kupac skroluje naniže, ćošak se podiže i folija se dijagonalno odlepljuje ka levoj ivici, a ispod nje se otkriva naslov. Pokret prati skrol: kad kupac stane, stane i folija; kad skroluje nagore, folija se ponovo zalepi.
+   - Ceo prelaz traje dok vrh trake pređe od 85% do 55% visine ekrana: na telefonu oko 250 px, jedan kratak potez prstom. Bez zaključavanja stranice, fotografija, videa i slogana.
+   - Na kraju ostaje mali zavrnut komad folije u donjem levom uglu, van teksta. Kad su na uređaju isključene animacije, to krajnje stanje se prikazuje odmah.
+   - Folija pokriva samo red sa naslovom, nikad proizvode, cene ni dugmad, i ništa na stranici se ne pomera. Kad tastatura dođe do linka ispod folije, folija se odmah skloni.
+5. **„Na čemu štampamo“:** svi proizvodi zajedno, bez kategorija, svaki kao uzorak materijala (deo 7), na podlozi od papira, bez uvodnog pasusa ispod naslova. Podaci dolaze iz API-ja. Redosled se bira ručno: nova kolona `RedosledPrikaza` u tabeli `Proizvodi` (odluka 23. 11. 2026), prvo folije, a flajeri na kraju u nizu A6, A5, A4. Prvi proizvodi su odmah ispod naslova.
+6. **Ko stoji iza** (jedna sekcija) i **Česta pitanja**: još nisu napravljeni.
+7. **Futer.**
 
 ## 7. Uzorci materijala
 
@@ -126,7 +144,8 @@ Statički export nema automatsku optimizaciju slika, pa fotografije unapred prip
 - Kategorije u headeru i na početnoj (vraćaju se kad stigne više proizvoda).
 - Dve boje za istu radnju, prekidač „Svetao/Taman“, „Ili pozovite 064…“ kao glavna radnja, 17 proizvoda u jednoj mreži.
 - Skrol biblioteke (GSAP, Lenis) i zaključan skrol.
-- Tri varijante početne od 1. 12. 2026 („ne sviđa mi se nijedna“): (A) svetao prvi ekran sa tri uzorka kao listovima na stolu i dugmadima „Izaberi proizvod“ / „Kako poručiti“; (B) isti raspored na tamnom prvom ekranu; (C) sadašnji tamni ekran sa špilom, uz ista dugmad. Sve tri su imale i skoro belu podlogu ispod „Na čemu štampamo“. Novi dizajn početne Veljko radi u Figmi.
+- Tri varijante početne od 1. 12. 2026 („ne sviđa mi se nijedna“): (A) svetao prvi ekran sa tri uzorka kao listovima na stolu i dugmadima „Izaberi proizvod“ / „Kako poručiti“; (B) isti raspored na tamnom prvom ekranu; (C) sadašnji tamni ekran sa špilom, uz ista dugmad. Sve tri su imale i skoro belu podlogu ispod „Na čemu štampamo“. Novi dizajn je na platnu za dizajn, odobren 3. 12. 2026 (vrh dokumenta).
+- Navigacija po nameni („Izlog i vozila“, „Spoljna reklama“, „Zid i enterijer“, „Sajam i prodaja“) i sekcija „Šta vam treba?“ sa tim grupama na početnoj (3. 12. 2026). Umesto nje je red sa proizvodima u headeru (deo 5).
 
 ## 11. Gde je šta u kodu
 
