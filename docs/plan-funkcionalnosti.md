@@ -18,7 +18,7 @@ Odobreno 18. 11. 2026, očišćeno i ažurirano 21. 11. 2026. Pravila rada su u 
 
 **Napomena o obimu:** prva verzija je veća nego u prvobitnom CLAUDE.md (korpa, kartica, status i ispravka fajla preko linka, dizajner), pa je put do puštanja duži. Zato gradimo deo po deo. Ugovor sa bankom tata treba da pokrene odmah, jer traje nedeljama i ne zavisi od nas.
 
-## 2. Gde smo (6. 12. 2026)
+## 2. Gde smo (7. 12. 2026)
 
 **Urađeno:**
 - Šema baze (10 tabela). U bazi su tabele kataloga (`Kategorije`, `Proizvodi`, `CenovniRazredi`, `Dodaci`) sa probnim podacima: 15 proizvoda, izmišljene cene i dodaci. Migracije: `KatalogProizvoda`, `DodatRedosledPrikazaProizvoda`, `DodaciProizvoda`.
@@ -29,7 +29,9 @@ Odobreno 18. 11. 2026, očišćeno i ažurirano 21. 11. 2026. Pravila rada su u 
 - Dogovoren plan za slanje fajla, automatsku proveru, pregled na proizvodu i čuvanje na Cloudflare R2 (6. 12. 2026; vidi deo 5).
 - Korak 3.1A (6. 12. 2026): `Files/ProveraFajla.cs` prepoznaje format po prvim bajtovima (AI sa PDF kompatibilnošću se vodi kao `Pdf`) i proverava veličinu do 200 MB. Pokriveno sa 12 xUnit testova (ukupno ih je 32). Još ga ne poziva nijedan endpoint.
 
-**Sledeće:** Korak 3.1B (mere, prepust, odnos stranica, efektivni PPI/DPI i boje, uz xUnit testove); redosled ostalih celina je u delu 5.7.
+- Korak 3.1B-1 (7. 12. 2026): `ProveraFajla.IzracunajPpi` i `ProveraFajla.OceniRezoluciju` (zeleno, žuto, crveno po grupi proizvoda, privremeni pragovi), uz 18 novih testova (ukupno 50). Još ih ne poziva nijedan endpoint.
+
+**Sledeće:** ostatak koraka 3.1B: odnos stranica i mere strane (3.1B-2), pa boje (3.1B-3), uz xUnit testove; redosled ostalih celina je u delu 5.7.
 
 ## 3. Po čemu se izdvajamo
 
@@ -153,11 +155,18 @@ Deo onoga što radi profesionalna provera pre štampe radimo besplatnim komercij
 | Baneri, folije i cerade | Roll up baner, Cerada, PVC folija (sjaj i mat), Perforirana folija | ≥ 100 PPI | 50 do 99 PPI | < 50 PPI |
 | Bilbordi | Bilbord na bluebacku | ≥ 50 PPI | 30 do 49 PPI | < 30 PPI |
 
+**Privremeno (7. 12. 2026):** pragovi nisu provereni na mašinama štamparije. Radimo sa njima dok ih probna štampa ili iskustvo ne ospore. PPI se pre poređenja zaokružuje na ceo broj (1098 px na 93 mm je 299,88, a važi kao 300).
+
 ### 5.4 Semafor pravila
 - **Crveno (blokira porudžbinu):** nedozvoljen, lažan, oštećen ili lozinkom zaključan fajl; prazan fajl ili veći od 200 MB; prevelik broj piksela (zaštita servera); pogrešan odnos stranica (> ~3% odstupanja od naručenog formata); rezolucija ispod donje granice iz tabele; pogrešan broj strana u PDF-u. Odbijeni fajlovi se odmah brišu i nikad ne idu na cloud skladište.
 - **Žuto (upozorava običnim jezikom, ali kupac može da potvrdi i poruči):** fajl je u obrezanom formatu bez prepusta (npr. 90 × 50 mm umesto 93 × 53 mm); rezolucija u žutoj zoni; `RGB` prostor boja umesto preporučenog `CMYK`-a; neugrađen font ili tekst preblizu ivice u PDF/AI fajlu.
 - **Zeleno:** format sa prepustom, CMYK i rezolucija u ciljnoj zoni.
 - **Bezbedna zona:** kod rasterskih slika mašina ne može da zna šta je logo ili tekst, pa se bezbedna zona prikazuje vizuelno na pregledu (isprekidana linija preko dizajna).
+
+**Fajlovi koji nisu savršeni (privremena odluka 7. 12. 2026, proveriti u praksi):** kupci često šalju nesavršenu pripremu, pa blokiramo samo ono što bi sigurno ispalo loše.
+- U V1: jasne poruke i pregled; kod proizvoda po meri, kad se odnos stranica ne slaže, **predlažemo meru koja odgovara slici** (npr. 80 × 60 ili 90 × 68 cm umesto 90 × 60; cenu ponovo računa server); kupac može i da izabere **isecanje ili belu ivicu**.
+- Fajl kupca ne menjamo bez njegovog znanja: kupac vidi rezultat i potvrđuje, a original čuvamo.
+- Kasnije, ako se pokaže potreba: automatski prepust i konverzija boja. AI uvećanje slike (*upscaling*) tek posle toga, jer izmišlja detalje.
 
 ### 5.5 Pregled dizajna na proizvodu pre potvrde
 - Za svaki fajl koji prođe (zeleno ili žuto), .NET server generiše sliku za pregled (`JPG` ~1500 px širine), jer browser ne ume sam da prikaže `PSD`, `TIFF` i `AI`.
@@ -266,7 +275,7 @@ Raspored ključnih ekrana: početna je opisana u [dizajn.md](dizajn.md). **Proiz
 **Čeka Veljka:**
 1. Fontovi u dizajneru i ćirilica.
 
-**Čeka tatu:** ispravka PDF šablona za flajer A6 (na crtežu piše 108 mm širine sa prepustom umesto 111 mm); popularne mere za svaki proizvod po m² (npr. 100 × 70 cm za izlog); dodaci po proizvodu, da li se naplaćuju procentom ili po komadu/dužini (ringle, podramnik) i da li je podramnik uključen u cenu platna; posle koliko dana se porudžbina otkazuje ako kupac ne pošalje ispravljen fajl; rok izrade po proizvodu (pretpostavka: 2 do 3 radna dana za sve); Uslovi kupovine i Politika privatnosti (pišu pravnik ili knjigovođa).
+**Čeka tatu:** koja su najčešća tri problema sa fajlovima koje kupci šalju; provera pragova rezolucije iz dela 5.3 probnom štampom; ispravka PDF šablona za flajer A6 (na crtežu piše 108 mm širine sa prepustom umesto 111 mm); popularne mere za svaki proizvod po m² (npr. 100 × 70 cm za izlog); dodaci po proizvodu, da li se naplaćuju procentom ili po komadu/dužini (ringle, podramnik) i da li je podramnik uključen u cenu platna; posle koliko dana se porudžbina otkazuje ako kupac ne pošalje ispravljen fajl; rok izrade po proizvodu (pretpostavka: 2 do 3 radna dana za sve); Uslovi kupovine i Politika privatnosti (pišu pravnik ili knjigovođa).
 
 **Čeka knjigovođu:** pet pitanja iz dela 10.
 

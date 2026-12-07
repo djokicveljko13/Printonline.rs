@@ -61,6 +61,58 @@ public static class ProveraFajla
         return null;
     }
 
+    // Koliko piksela slike pada na jedan inč otiska, zaokruženo na ceo broj.
+    public static int IzracunajPpi(int pikseli, int milimetri)
+    {
+        // 1 inč = 25,4 mm.
+        double inci = milimetri / 25.4;
+        double ppi = pikseli / inci;
+
+        return (int)Math.Round(ppi, MidpointRounding.AwayFromZero);
+    }
+
+    // Boja semafora za dati PPI. Granice zavise od grupe proizvoda.
+    public static NivoProvere OceniRezoluciju(int ppi, GrupaStampe grupa)
+    {
+        int zelenoOd;
+        int zutoOd;
+
+        // Privremeni pragovi iz plana, deo 5.3.
+        if (grupa == GrupaStampe.SitnaStampa)
+        {
+            zelenoOd = 300;
+            zutoOd = 150;
+        }
+        else if (grupa == GrupaStampe.PosteriIPlatno)
+        {
+            zelenoOd = 150;
+            zutoOd = 100;
+        }
+        else if (grupa == GrupaStampe.BaneriICerade)
+        {
+            zelenoOd = 100;
+            zutoOd = 50;
+        }
+        else
+        {
+            // Bilbord
+            zelenoOd = 50;
+            zutoOd = 30;
+        }
+
+        if (ppi >= zelenoOd)
+        {
+            return NivoProvere.Zeleno;
+        }
+
+        if (ppi >= zutoOd)
+        {
+            return NivoProvere.Zuto;
+        }
+
+        return NivoProvere.Crveno;
+    }
+
     // Da li su prvi bajtovi fajla isti kao potpis.
     private static bool PocinjeSa(byte[] pocetakFajla, byte[] potpis)
     {

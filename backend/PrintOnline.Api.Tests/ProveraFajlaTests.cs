@@ -129,4 +129,39 @@ public class ProveraFajlaTests
 
         Assert.False(string.IsNullOrWhiteSpace(greska));
     }
+
+    [Theory]
+    [InlineData(1000, 500, 51)] // poster širok 50 cm: tačno je 50,8
+    [InlineData(1098, 93, 300)] // vizitka iz šablona: tačno je 299,88
+    public void IzracunajPpi_VracaZaokruzenPpi(int pikseli, int milimetri, int ocekivaniPpi)
+    {
+        var ppi = ProveraFajla.IzracunajPpi(pikseli, milimetri);
+
+        Assert.Equal(ocekivaniPpi, ppi);
+    }
+
+    // Za svaku grupu proveravamo brojeve tačno na granicama.
+    [Theory]
+    [InlineData(GrupaStampe.SitnaStampa, 300, NivoProvere.Zeleno)]
+    [InlineData(GrupaStampe.SitnaStampa, 299, NivoProvere.Zuto)]
+    [InlineData(GrupaStampe.SitnaStampa, 150, NivoProvere.Zuto)]
+    [InlineData(GrupaStampe.SitnaStampa, 149, NivoProvere.Crveno)]
+    [InlineData(GrupaStampe.PosteriIPlatno, 150, NivoProvere.Zeleno)]
+    [InlineData(GrupaStampe.PosteriIPlatno, 149, NivoProvere.Zuto)]
+    [InlineData(GrupaStampe.PosteriIPlatno, 100, NivoProvere.Zuto)]
+    [InlineData(GrupaStampe.PosteriIPlatno, 99, NivoProvere.Crveno)]
+    [InlineData(GrupaStampe.BaneriICerade, 100, NivoProvere.Zeleno)]
+    [InlineData(GrupaStampe.BaneriICerade, 99, NivoProvere.Zuto)]
+    [InlineData(GrupaStampe.BaneriICerade, 50, NivoProvere.Zuto)]
+    [InlineData(GrupaStampe.BaneriICerade, 49, NivoProvere.Crveno)]
+    [InlineData(GrupaStampe.Bilbord, 50, NivoProvere.Zeleno)]
+    [InlineData(GrupaStampe.Bilbord, 49, NivoProvere.Zuto)]
+    [InlineData(GrupaStampe.Bilbord, 30, NivoProvere.Zuto)]
+    [InlineData(GrupaStampe.Bilbord, 29, NivoProvere.Crveno)]
+    public void OceniRezoluciju_VracaBojuPremaGrupi(GrupaStampe grupa, int ppi, NivoProvere ocekivaniNivo)
+    {
+        var nivo = ProveraFajla.OceniRezoluciju(ppi, grupa);
+
+        Assert.Equal(ocekivaniNivo, nivo);
+    }
 }
