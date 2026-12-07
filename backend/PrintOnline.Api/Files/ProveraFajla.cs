@@ -113,6 +113,19 @@ public static class ProveraFajla
         return NivoProvere.Crveno;
     }
 
+    // Da li slika ima isti oblik kao naručena mera (razlika do 3%). Orijentacija nije bitna.
+    public static bool IstiOblik(int sirinaPx, int visinaPx, int sirinaMm, int visinaMm)
+    {
+        // Oblik = duža strana ÷ kraća. (decimal) je tu da deljenje ne odbaci ostatak.
+        decimal oblikSlike = (decimal)Math.Max(sirinaPx, visinaPx) / Math.Min(sirinaPx, visinaPx);
+        decimal oblikMere = (decimal)Math.Max(sirinaMm, visinaMm) / Math.Min(sirinaMm, visinaMm);
+
+        // Veći ÷ manji − 1: za iste oblike daje 0, a za 3% razlike daje 0,03.
+        decimal razlika = Math.Max(oblikSlike, oblikMere) / Math.Min(oblikSlike, oblikMere) - 1;
+
+        return razlika <= 0.03m;
+    }
+
     // Da li su prvi bajtovi fajla isti kao potpis.
     private static bool PocinjeSa(byte[] pocetakFajla, byte[] potpis)
     {

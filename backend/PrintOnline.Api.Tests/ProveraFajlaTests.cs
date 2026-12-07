@@ -164,4 +164,19 @@ public class ProveraFajlaTests
 
         Assert.Equal(ocekivaniNivo, nivo);
     }
+
+    // Redom: slika u pikselima, pa naručena mera u milimetrima.
+    [Theory]
+    [InlineData(4032, 3024, 800, 600, true)]  // fotografija sa telefona, isti oblik
+    [InlineData(4032, 3024, 900, 680, true)]  // razlika oko 0,7%
+    [InlineData(4032, 3024, 900, 600, false)] // razlika oko 11%
+    [InlineData(3024, 4032, 800, 600, true)]  // uspravna slika za položenu meru
+    [InlineData(1030, 1000, 500, 500, true)]  // tačno 3%
+    [InlineData(1031, 1000, 500, 500, false)] // malo preko 3%
+    public void IstiOblik_PoredjenjeSaNarucenomMerom(int sirinaPx, int visinaPx, int sirinaMm, int visinaMm, bool ocekivano)
+    {
+        var rezultat = ProveraFajla.IstiOblik(sirinaPx, visinaPx, sirinaMm, visinaMm);
+
+        Assert.Equal(ocekivano, rezultat);
+    }
 }

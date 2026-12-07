@@ -31,7 +31,9 @@ Odobreno 18. 11. 2026, očišćeno i ažurirano 21. 11. 2026. Pravila rada su u 
 
 - Korak 3.1B-1 (7. 12. 2026): `ProveraFajla.IzracunajPpi` i `ProveraFajla.OceniRezoluciju` (zeleno, žuto, crveno po grupi proizvoda, privremeni pragovi), uz 18 novih testova (ukupno 50). Još ih ne poziva nijedan endpoint.
 
-**Sledeće:** ostatak koraka 3.1B: odnos stranica i mere strane (3.1B-2), pa boje (3.1B-3), uz xUnit testove; redosled ostalih celina je u delu 5.7.
+- Korak 3.1B-2, prvi deo (7. 12. 2026): `ProveraFajla.IstiOblik` poredi oblik slike sa naručenom merom (do 3% razlike, orijentacija nije bitna; za vizitke i flajere se prosleđuje mera sa prepustom), uz 6 novih testova (ukupno 56).
+
+**Sledeće:** predlog mere koja odgovara slici i mere strane kod PDF-a (ostatak 3.1B-2), pa boje (3.1B-3), uz xUnit testove; redosled ostalih celina je u delu 5.7.
 
 ## 3. Po čemu se izdvajamo
 
