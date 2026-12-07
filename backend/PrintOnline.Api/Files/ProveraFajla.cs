@@ -126,6 +126,37 @@ public static class ProveraFajla
         return razlika <= 0.03m;
     }
 
+    // Dve mere u koje slika staje cela: prva zadržava dužu stranu porudžbine, druga kraću.
+    public static List<Mera> PredloziMere(int sirinaPx, int visinaPx, int sirinaCm, int visinaCm)
+    {
+        decimal oblikSlike = (decimal)Math.Max(sirinaPx, visinaPx) / Math.Min(sirinaPx, visinaPx);
+
+        int duza = Math.Max(sirinaCm, visinaCm);
+        int kraca = Math.Min(sirinaCm, visinaCm);
+
+        // Zadržavamo dužu stranu, pa delimo. Zadržavamo kraću, pa množimo.
+        int novaKraca = (int)Math.Round(duza / oblikSlike, MidpointRounding.AwayFromZero);
+        int novaDuza = (int)Math.Round(kraca * oblikSlike, MidpointRounding.AwayFromZero);
+
+        // Predlozi ostaju okrenuti kao porudžbina.
+        bool polozena = sirinaCm >= visinaCm;
+
+        if (polozena)
+        {
+            return new List<Mera>
+            {
+                new Mera { SirinaCm = duza, VisinaCm = novaKraca },
+                new Mera { SirinaCm = novaDuza, VisinaCm = kraca }
+            };
+        }
+
+        return new List<Mera>
+        {
+            new Mera { SirinaCm = novaKraca, VisinaCm = duza },
+            new Mera { SirinaCm = kraca, VisinaCm = novaDuza }
+        };
+    }
+
     // Da li su prvi bajtovi fajla isti kao potpis.
     private static bool PocinjeSa(byte[] pocetakFajla, byte[] potpis)
     {

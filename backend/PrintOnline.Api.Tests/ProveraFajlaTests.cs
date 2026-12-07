@@ -179,4 +179,26 @@ public class ProveraFajlaTests
 
         Assert.Equal(ocekivano, rezultat);
     }
+
+    // Redom: slika u pikselima, naručena mera u cm, prvi predlog, drugi predlog (širina pa visina).
+    [Theory]
+    [InlineData(4032, 3024, 90, 60, 90, 68, 80, 60)]     // običan slučaj
+    [InlineData(4032, 3024, 120, 80, 120, 90, 107, 80)]  // 106,7 se zaokružuje na 107
+    [InlineData(4032, 3024, 60, 90, 68, 90, 60, 80)]     // uspravna porudžbina ostaje uspravna
+    [InlineData(3000, 3000, 100, 70, 100, 100, 70, 70)]  // kvadratna slika
+    [InlineData(4000, 2000, 90, 60, 90, 45, 120, 60)]    // slika izduženija od porudžbine
+    public void PredloziMere_VracaDveMere(
+        int sirinaPx, int visinaPx, int sirinaCm, int visinaCm,
+        int prvaSirina, int prvaVisina, int drugaSirina, int drugaVisina)
+    {
+        var predlozi = ProveraFajla.PredloziMere(sirinaPx, visinaPx, sirinaCm, visinaCm);
+
+        Assert.Equal(2, predlozi.Count);
+
+        Assert.Equal(prvaSirina, predlozi[0].SirinaCm);
+        Assert.Equal(prvaVisina, predlozi[0].VisinaCm);
+
+        Assert.Equal(drugaSirina, predlozi[1].SirinaCm);
+        Assert.Equal(drugaVisina, predlozi[1].VisinaCm);
+    }
 }
