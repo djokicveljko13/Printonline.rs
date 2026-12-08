@@ -180,6 +180,37 @@ public class ProveraFajlaTests
         Assert.Equal(ocekivano, rezultat);
     }
 
+    // Naručena je vizitka 90 x 50 mm sa prepustom 1,5 mm. Brojevi su širina i visina strane PDF-a u mm.
+    [Theory]
+    [InlineData(93, 53, NivoProvere.Zeleno)]     // ispravan fajl sa prepustom
+    [InlineData(93.2, 52.9, NivoProvere.Zeleno)] // malo odstupanje prolazi
+    [InlineData(94, 54, NivoProvere.Zeleno)]     // tačno na granici tolerancije
+    [InlineData(53, 93, NivoProvere.Zeleno)]     // uspravno ili položeno nije bitno
+    [InlineData(90, 50, NivoProvere.Zuto)]       // nema prepust
+    [InlineData(90.4, 50.2, NivoProvere.Zuto)]   // nema prepust, uz malo odstupanje
+    [InlineData(186, 106, NivoProvere.Zuto)]     // pogrešna veličina, ali isti oblik
+    [InlineData(210, 297, NivoProvere.Crveno)]   // A4, pogrešan fajl
+    public void OceniStranuPdf_Vizitka_VracaBoju(double sirinaStrane, double visinaStrane, NivoProvere ocekivaniNivo)
+    {
+        var nivo = ProveraFajla.OceniStranuPdf(sirinaStrane, visinaStrane, 90, 50, 1.5);
+
+        Assert.Equal(ocekivaniNivo, nivo);
+    }
+
+    // Poruke proveravamo od reči do reči, jer ih kupac čita.
+    [Theory]
+    [InlineData(ProstorBoja.Cmyk, NivoProvere.Zeleno, null)]
+    [InlineData(ProstorBoja.Rgb, NivoProvere.Zeleno, "Boje u štampi mogu da izgledaju malo drugačije nego na ekranu.")]
+    [InlineData(ProstorBoja.SivaSkala, NivoProvere.Zeleno, null)]
+    [InlineData(ProstorBoja.Drugo, NivoProvere.Zuto, "Nismo sigurni kako će boje ispasti u štampi.")]
+    public void OceniBoje_VracaNivoIUpozorenje(ProstorBoja boje, NivoProvere ocekivaniNivo, string? ocekivanoUpozorenje)
+    {
+        var ocena = ProveraFajla.OceniBoje(boje);
+
+        Assert.Equal(ocekivaniNivo, ocena.Nivo);
+        Assert.Equal(ocekivanoUpozorenje, ocena.Upozorenje);
+    }
+
     // Redom: slika u pikselima, naručena mera u cm, prvi predlog, drugi predlog (širina pa visina).
     [Theory]
     [InlineData(4032, 3024, 90, 60, 90, 68, 80, 60)]     // običan slučaj

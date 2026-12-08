@@ -157,6 +157,77 @@ public static class ProveraFajla
         };
     }
 
+    // Boja semafora za stranu PDF-a, samo za proizvode sa prepustom (vizitke i flajeri).
+    // sirinaMm i visinaMm su gotov (obrezan) format, a prepustMm je višak sa jedne strane.
+    public static NivoProvere OceniStranuPdf(
+        double sirinaStrane, double visinaStrane, int sirinaMm, int visinaMm, double prepustMm)
+    {
+        // Prepust postoji sa obe strane, zato puta 2.
+        double sirinaSaPrepustom = sirinaMm + 2 * prepustMm;
+        double visinaSaPrepustom = visinaMm + 2 * prepustMm;
+
+        if (IstaVelicina(sirinaStrane, visinaStrane, sirinaSaPrepustom, visinaSaPrepustom))
+        {
+            return NivoProvere.Zeleno;
+        }
+
+        // Gotov format, znači da je prepust zaboravljen.
+        if (IstaVelicina(sirinaStrane, visinaStrane, sirinaMm, visinaMm))
+        {
+            return NivoProvere.Zuto;
+        }
+
+        // Pogrešna veličina, ali isti oblik, pa fajl može da se smanji ili uveća.
+        // IstiOblik poredi samo odnos strana, pa mu umesto piksela smemo dati milimetre.
+        bool istiOblik = IstiOblik(
+            (int)Math.Round(sirinaStrane),
+            (int)Math.Round(visinaStrane),
+            (int)Math.Round(sirinaSaPrepustom),
+            (int)Math.Round(visinaSaPrepustom));
+
+        if (istiOblik)
+        {
+            return NivoProvere.Zuto;
+        }
+
+        return NivoProvere.Crveno;
+    }
+
+    // Boje nikad ne blokiraju porudžbinu, zato ovde nema crvenog.
+    public static OcenaBoja OceniBoje(ProstorBoja boje)
+    {
+        if (boje == ProstorBoja.Rgb)
+        {
+            return new OcenaBoja
+            {
+                Nivo = NivoProvere.Zeleno,
+                Upozorenje = "Boje u štampi mogu da izgledaju malo drugačije nego na ekranu."
+            };
+        }
+
+        if (boje == ProstorBoja.Drugo)
+        {
+            return new OcenaBoja
+            {
+                Nivo = NivoProvere.Zuto,
+                Upozorenje = "Nismo sigurni kako će boje ispasti u štampi."
+            };
+        }
+
+        // CMYK i siva skala
+        return new OcenaBoja { Nivo = NivoProvere.Zeleno };
+    }
+
+    // Da li strana ima tu veličinu, uz toleranciju od 1 mm. Orijentacija nije bitna.
+    private static bool IstaVelicina(double sirinaStrane, double visinaStrane, double sirina, double visina)
+    {
+        // Duža strana se poredi sa dužom, a kraća sa kraćom.
+        double razlikaDuze = Math.Abs(Math.Max(sirinaStrane, visinaStrane) - Math.Max(sirina, visina));
+        double razlikaKrace = Math.Abs(Math.Min(sirinaStrane, visinaStrane) - Math.Min(sirina, visina));
+
+        return razlikaDuze <= 1 && razlikaKrace <= 1;
+    }
+
     // Da li su prvi bajtovi fajla isti kao potpis.
     private static bool PocinjeSa(byte[] pocetakFajla, byte[] potpis)
     {

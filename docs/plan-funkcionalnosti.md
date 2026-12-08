@@ -35,7 +35,11 @@ Odobreno 18. 11. 2026, očišćeno i ažurirano 21. 11. 2026. Pravila rada su u 
 
 - Korak 3.1B-2, drugi deo (7. 12. 2026): `ProveraFajla.PredloziMere` vraća dve mere u celim cm u koje slika staje cela, okrenute kao porudžbina, uz 5 novih testova (ukupno 61). **Za kasnije:** pri povezivanju sa proizvodima proveriti najveću širinu materijala za predloženu meru; na pregledu (3.5) okrenuti otisak prema slici.
 
-**Sledeće:** mere strane kod PDF-a (ostatak 3.1B-2), pa boje (3.1B-3), uz xUnit testove; redosled ostalih celina je u delu 5.7.
+- Korak 3.1B-2, treći deo (8. 12. 2026): `ProveraFajla.OceniStranuPdf` ocenjuje veličinu strane PDF-a za vizitke i flajere, uz 8 novih testova (ukupno 69). **Odluke:** tolerancija je ±1 mm; sa prepustom je zeleno, bez prepusta žuto, druga veličina istog oblika takođe žuto, a drugi oblik crveno. **Za kasnije (3.2):** strana veličine 0 (oštećen PDF) mora da se odbije pre ove provere, jer bi poređenje oblika delilo nulom.
+
+- Korak 3.1B-3 (8. 12. 2026): `ProveraFajla.OceniBoje` vraća nivo i upozorenje za kupca, uz 4 nova testa (ukupno 73). **Odluka:** RGB je zeleno uz upozorenje da boje mogu da izgledaju malo drugačije (ranije je bilo žuto); CMYK i siva skala su zeleno bez poruke, ostalo je žuto. Pregled na ekranu ne pokazuje razliku u bojama, pa upozorenje na ekranu (3.5) mora da bude dobro vidljivo.
+
+**Sledeće:** čitanje stvarnih fajlova i slika za pregled (3.2); redosled ostalih celina je u delu 5.7.
 
 ## 3. Po čemu se izdvajamo
 
@@ -163,8 +167,8 @@ Deo onoga što radi profesionalna provera pre štampe radimo besplatnim komercij
 
 ### 5.4 Semafor pravila
 - **Crveno (blokira porudžbinu):** nedozvoljen, lažan, oštećen ili lozinkom zaključan fajl; prazan fajl ili veći od 200 MB; prevelik broj piksela (zaštita servera); pogrešan odnos stranica (> ~3% odstupanja od naručenog formata); rezolucija ispod donje granice iz tabele; pogrešan broj strana u PDF-u. Odbijeni fajlovi se odmah brišu i nikad ne idu na cloud skladište.
-- **Žuto (upozorava običnim jezikom, ali kupac može da potvrdi i poruči):** fajl je u obrezanom formatu bez prepusta (npr. 90 × 50 mm umesto 93 × 53 mm); rezolucija u žutoj zoni; `RGB` prostor boja umesto preporučenog `CMYK`-a; neugrađen font ili tekst preblizu ivice u PDF/AI fajlu.
-- **Zeleno:** format sa prepustom, CMYK i rezolucija u ciljnoj zoni.
+- **Žuto (upozorava običnim jezikom, ali kupac može da potvrdi i poruči):** fajl je u obrezanom formatu bez prepusta (npr. 90 × 50 mm umesto 93 × 53 mm); rezolucija u žutoj zoni; prostor boja koji nije `CMYK`, `RGB` ni siva skala; neugrađen font ili tekst preblizu ivice u PDF/AI fajlu.
+- **Zeleno:** format sa prepustom, CMYK, siva skala ili RGB (uz upozorenje da boje u štampi mogu da izgledaju malo drugačije; odluka 8. 12. 2026) i rezolucija u ciljnoj zoni.
 - **Bezbedna zona:** kod rasterskih slika mašina ne može da zna šta je logo ili tekst, pa se bezbedna zona prikazuje vizuelno na pregledu (isprekidana linija preko dizajna).
 
 **Fajlovi koji nisu savršeni (privremena odluka 7. 12. 2026, proveriti u praksi):** kupci često šalju nesavršenu pripremu, pa blokiramo samo ono što bi sigurno ispalo loše.
