@@ -39,7 +39,15 @@ Odobreno 18. 11. 2026, očišćeno i ažurirano 21. 11. 2026. Pravila rada su u 
 
 - Korak 3.1B-3 (8. 12. 2026): `ProveraFajla.OceniBoje` vraća nivo i upozorenje za kupca, uz 4 nova testa (ukupno 73). **Odluka:** RGB je zeleno uz upozorenje da boje mogu da izgledaju malo drugačije (ranije je bilo žuto); CMYK i siva skala su zeleno bez poruke, ostalo je žuto. Pregled na ekranu ne pokazuje razliku u bojama, pa upozorenje na ekranu (3.5) mora da bude dobro vidljivo.
 
-**Sledeće:** čitanje stvarnih fajlova i slika za pregled (3.2); redosled ostalih celina je u delu 5.7.
+- Korak 3.2, prvi deo (8. 12. 2026): dodat paket `Magick.NET-Q8-AnyCPU` 15.1.2. `Files/CitanjeSlike.Procitaj` iz zaglavlja JPG-a čita širinu, visinu i prostor boja, a za fajl koji ne može da pročita vraća `null`; uz 4 nova testa (ukupno 77). Još ga ne poziva nijedan endpoint. **Nije provereno:** prava fotografija sa telefona i CMYK fajl iz štamparije (testovi sami prave slike). Zaglavlje ne dokazuje da je cela slika ispravna.
+
+- Korak 3.2, drugi deo (8. 12. 2026): `CitanjeSlike.Procitaj(putanja, format)` čita JPG, PNG, TIFF i PSD (format dolazi iz `PrepoznajFormat`; za `Pdf` baca grešku), ukupno 90 testova. **Nije provereno:** pravi fajlovi iz Photoshop-a i štamparije.
+
+- Korak 3.2, treći deo (8. 12. 2026): dodat paket `PdfPig` 0.1.16. `Files/CitanjePdf.Procitaj` vraća mere strana PDF/AI fajla u mm ili poruku (zaključan, oštećen, više od 2 strane, strana veličine 0), uz 6 testova (ukupno 96). **Odluke:** PDF ostaje među formatima; najviše 2 strane; boje i slike unutar PDF-a se ne proveravaju automatski, gleda ih zaposleni. **Nije provereno:** pravi PDF i AI fajlovi. **Otvoreno pre kupaca:** PDF sa oznakama za sečenje ima veću stranu od formata, pa treba čitati `BleedBox`/`TrimBox`.
+
+- Korak 3.2, četvrti deo (8. 12. 2026): `CitanjePdf` meri `BleedBox` ako postoji, a inače celu stranu, uz 4 nova testa (ukupno 100). Time je rešen PDF sa oznakama za sečenje koji ima `BleedBox`; `TrimBox` ne čitamo. **Nije provereno:** pravi PDF sa oznakama (testovi su ručno pisani).
+
+**Sledeće (ostatak 3.2):** u `OceniStranuPdf` prepust veći od traženog (do 5 mm po strani, jednak po širini i visini) računati kao zeleno (**privremena odluka 8. 12. 2026, tata da potvrdi**), pa slika za pregled uz ograničenje broja piksela; redosled ostalih celina je u delu 5.7.
 
 ## 3. Po čemu se izdvajamo
 
@@ -282,6 +290,8 @@ Raspored ključnih ekrana: početna je opisana u [dizajn.md](dizajn.md). **Proiz
 
 **Čeka Veljka:**
 1. Fontovi u dizajneru i ćirilica.
+
+**Čeka tatu (provera fajla, 8. 12. 2026):** da li vizitka sa 3 mm prepusta (96 × 56 mm) može normalno da se odštampa i iseče; od 10 fajlova kupaca koliko je PDF ili AI; da li je RGB na velikom formatu stvarno problem; po jedan pravi PSD, TIFF i PDF pripremljen za štampu, za probu čitanja.
 
 **Čeka tatu:** koja su najčešća tri problema sa fajlovima koje kupci šalju; provera pragova rezolucije iz dela 5.3 probnom štampom; ispravka PDF šablona za flajer A6 (na crtežu piše 108 mm širine sa prepustom umesto 111 mm); popularne mere za svaki proizvod po m² (npr. 100 × 70 cm za izlog); dodaci po proizvodu, da li se naplaćuju procentom ili po komadu/dužini (ringle, podramnik) i da li je podramnik uključen u cenu platna; posle koliko dana se porudžbina otkazuje ako kupac ne pošalje ispravljen fajl; rok izrade po proizvodu (pretpostavka: 2 do 3 radna dana za sve); Uslovi kupovine i Politika privatnosti (pišu pravnik ili knjigovođa).
 
